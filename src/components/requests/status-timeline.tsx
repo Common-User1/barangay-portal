@@ -21,11 +21,16 @@ function formatDate(iso: string) {
 
 export function StatusTimeline({ status, history }: StatusTimelineProps) {
   // Kapag rejected, hihinto ang timeline sa "Hindi naaprubahan"
+    // Isama lang ang "Sinusuri" kung dumaan talaga rito ang request
+  const wasReviewed = history.some(
+    (h) => h.status === REQUEST_STATUS.UNDER_REVIEW
+  );
+
   const steps: RequestStatus[] =
     status === REQUEST_STATUS.REJECTED
       ? [
           REQUEST_STATUS.SUBMITTED,
-          REQUEST_STATUS.UNDER_REVIEW,
+          ...(wasReviewed ? [REQUEST_STATUS.UNDER_REVIEW] : []),
           REQUEST_STATUS.REJECTED,
         ]
       : STATUS_FLOW;
