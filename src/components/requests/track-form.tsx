@@ -1,0 +1,90 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { StatusBadge } from "@/components/requests/status-badge";
+import { StatusTimeline } from "@/components/requests/status-timeline";
+import { getRequestByReference } from "@/services/requests.service";
+import type { TrackedRequest } from "@/types/request";
+
+export function TrackForm() {
+  const [referenceNo, setReferenceNo] = useState("");
+  const [result, setResult] = useState<TrackedRequest | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const value = referenceNo.trim();
+
+    setResult(null);
+    setError("");
+
+    if (!value) {
+      setError("Ilagay ang reference number mo.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const data = await getRequestByReference(value);
+      if (data) {
+        setResult(data);
+      } else {
+        setError(
+          "Walang nahanap na request sa reference number na iyan. Tingnan kung tama ang pagkakasulat, halimbawa BRG-123456-AB12."
+        );
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "May nangyaring problema."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="space-y-8">
+      <form onSubmit={handleSubmit} className="space-y-3" noValidate>
+        <Label htmlFor="referenceNo">Reference number</Label>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Input
+            id="referenceNo"
+            className="h-12 text-base"
+            placeholder="BRG-123456-AB12"
+            autoComplete="off"
+            value={referenceNo}
+            onChange={(e) => setReferenceNo(e.target.value)}
+          />
+          <Button type="submit" size="lg" disabled={loading}>
+            {loading ? "Hinahanap..." : "Hanapin"}
+          </Button>
+        </div>
+        {error && (
+          <p role="alert" className="text-sm text-red-600">
+            {error}
+          </p>
+        )}
+      </form>
+
+      {result && (
+        <section className="space-y-6 rounded-lg border p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-semibold">{result.documentName}</h2>
+              <p className="text-sm text-gray-600">
+                Reference number: {result.referenceNo}
+              </p>
+            </div>
+            <StatusBadge status={result.status} />
+          </div>
+
+          <StatusTimeline status={result.status} history={result.history} />
+        </section>
+      )}
+    </div>
+  );
+}
