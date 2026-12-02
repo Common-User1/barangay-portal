@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -27,28 +27,36 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
   const [detail, setDetail] = useState<AdminRequestDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [comment, setComment] = useState("");
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const load = useCallback(async () => {
-    try {
-      const data = await getRequestDetail(requestId);
-      setDetail(data);
-      setLoadError("");
-    } catch (err) {
-      setLoadError(
-        err instanceof Error ? err.message : "May nangyaring problema."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [requestId]);
-
+  // Kukunin ang data tuwing magbabago ang requestId o reloadKey
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+
+    getRequestDetail(requestId)
+      .then((data) => {
+        if (!active) return;
+        setDetail(data);
+        setLoadError("");
+      })
+      .catch((err) => {
+        if (!active) return;
+        setLoadError(
+          err instanceof Error ? err.message : "May nangyaring problema."
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [requestId, reloadKey]);
 
   async function handleAction(action: StatusAction) {
     if (action.requiresComment && !comment.trim()) {
@@ -66,7 +74,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
       await updateRequestStatus(requestId, action.to, comment);
       setComment("");
       setSuccess(`Na-update ang status: ${STATUS_CONFIG[action.to].label}.`);
-      await load();
+      setReloadKey((key) => key + 1); // i-refresh ang detalye at timeline
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : "May nangyaring problema."
