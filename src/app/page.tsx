@@ -79,7 +79,7 @@ export default function Home() {
       </main>
 
       <footer className="border-t p-6 text-center text-sm text-gray-600">
-        © {new Date().getFullYear()} Barangay Services Portal. Proyekto para sa portfolio.
+        © 2026 Barangay Services Portal. Proyekto para sa portfolio.
       </footer>
     </div>
   );
