@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -91,9 +92,18 @@ export function RequestForm() {
             <p className="text-gray-700">
               Reference number: <strong>{referenceNo}</strong>
             </p>
-            <Button type="button" variant="outline" onClick={handleReset}>
-              Gumawa ng bagong request
-            </Button>
+            <p className="text-sm text-gray-600">
+              Itago ang reference number na ito para masubaybayan ang request
+              mo.
+            </p>
+            <div className="flex flex-col justify-center gap-3 sm:flex-row">
+              <Button asChild>
+                <Link href="/track">Subaybayan ang request</Link>
+              </Button>
+              <Button type="button" variant="outline" onClick={handleReset}>
+                Gumawa ng bagong request
+              </Button>
+            </div>
           </div>
         )}
 
