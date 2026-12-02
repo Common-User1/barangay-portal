@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/client";
 import type { RequestFormValues } from "@/lib/validations/request";
+import type { RequestStatus } from "@/constants/status";
+import type { TrackedRequest } from "@/types/request";
 
 function generateReferenceNo() {
   const random = Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -25,4 +27,47 @@ export async function createRequest(values: RequestFormValues) {
   }
 
   return { referenceNo };
+}
+
+type TrackedRequestRow = {
+  reference_no: string;
+  status: RequestStatus;
+  created_at: string;
+  document_name: string;
+  history: {
+    status: RequestStatus;
+    comment: string | null;
+    created_at: string;
+  }[];
+};
+
+export async function getRequestByReference(
+  referenceNo: string
+): Promise<TrackedRequest | null> {
+  const supabase = createClient();
+
+  const { data, error } = await supabase.rpc("get_request_by_reference", {
+    p_reference_no: referenceNo,
+  });
+
+  if (error) {
+    console.error("Supabase error:", error.message);
+    throw new Error("Hindi makuha ang status ngayon. Subukan ulit mamaya.");
+  }
+
+  if (!data) return null;
+
+  const row = data as TrackedRequestRow;
+
+  return {
+    referenceNo: row.reference_no,
+    status: row.status,
+    createdAt: row.created_at,
+    documentName: row.document_name,
+    history: row.history.map((entry) => ({
+      status: entry.status,
+      comment: entry.comment,
+      createdAt: entry.created_at,
+    })),
+  };
 }
