@@ -1,0 +1,88 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { FieldError } from "@/components/ui/field-error";
+import { getCurrentProfile, signIn } from "@/services/auth.service";
+import { loginSchema, type LoginFormValues } from "@/lib/validations/auth";
+
+export function LoginForm() {
+  const router = useRouter();
+  const [submitError, setSubmitError] = useState("");
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" },
+  });
+
+  async function onSubmit(values: LoginFormValues) {
+    setSubmitError("");
+    try {
+      await signIn(values);
+      const profile = await getCurrentProfile();
+      // Ang staff at admin ay dadalhin sa admin area
+      router.push(profile && profile.role !== "resident" ? "/admin" : "/");
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : "May nangyaring problema."
+      );
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+      <div className="space-y-2">
+        <Label htmlFor="email">Email</Label>
+        <Input
+          id="email"
+          type="email"
+          className="h-12 text-base"
+          placeholder="juan@email.com"
+          autoComplete="email"
+          {...register("email")}
+        />
+        <FieldError message={errors.email?.message} />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="password">Password</Label>
+        <Input
+          id="password"
+          type="password"
+          className="h-12 text-base"
+          autoComplete="current-password"
+          {...register("password")}
+        />
+        <FieldError message={errors.password?.message} />
+      </div>
+
+      <FieldError message={submitError} />
+
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full"
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? "Nagla-login..." : "Mag-login"}
+      </Button>
+
+      <p className="text-center text-sm text-gray-600">
+        Wala ka pang account?{" "}
+        <Link href="/register" className="text-blue-700 hover:underline">
+          Gumawa ng account
+        </Link>
+      </p>
+    </form>
+  );
+}
