@@ -8,6 +8,7 @@ import { StepIndicator } from "@/components/requests/step-indicator";
 import { DocumentSelectStep } from "@/components/requests/document-select-step";
 import { DetailsStep } from "@/components/requests/details-step";
 import { ReviewStep } from "@/components/requests/review-step";
+import { createRequest } from "@/services/requests.service";
 import {
   requestSchema,
   STEP_FIELDS,
@@ -21,6 +22,7 @@ const DONE_STEP = 3;
 export function RequestForm() {
   const [step, setStep] = useState(0);
   const [referenceNo, setReferenceNo] = useState("");
+  const [submitError, setSubmitError] = useState("");
 
   const form = useForm<RequestFormValues>({
     resolver: zodResolver(requestSchema),
@@ -43,15 +45,22 @@ export function RequestForm() {
     setStep((s) => s - 1);
   }
 
-  function onSubmit(values: RequestFormValues) {
-    // TODO: ikonekta sa Supabase (services/requests.service.ts)
-    console.log("Isinumite:", values);
-    setReferenceNo(`BRG-${Date.now().toString().slice(-6)}`);
-    setStep(DONE_STEP);
+  async function onSubmit(values: RequestFormValues) {
+    setSubmitError("");
+    try {
+      const { referenceNo } = await createRequest(values);
+      setReferenceNo(referenceNo);
+      setStep(DONE_STEP);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : "May nangyaring problema."
+      );
+    }
   }
 
   function handleReset() {
     form.reset();
+    setSubmitError("");
     setStep(0);
   }
 
@@ -60,10 +69,10 @@ export function RequestForm() {
       <StepIndicator steps={STEP_LABELS} currentStep={step} />
 
       <form
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           if (step === REVIEW_STEP) {
-            void form.handleSubmit(onSubmit)(e);
+            await form.handleSubmit(onSubmit)(e);
           }
         }}
         className="space-y-6"
@@ -76,7 +85,9 @@ export function RequestForm() {
         {step === DONE_STEP && (
           <div className="space-y-4 rounded-lg border border-green-200 bg-green-50 p-6 text-center">
             <p className="text-4xl">✓</p>
-            <h2 className="text-xl font-semibold">Naisumite na ang request mo!</h2>
+            <h2 className="text-xl font-semibold">
+              Naisumite na ang request mo!
+            </h2>
             <p className="text-gray-700">
               Reference number: <strong>{referenceNo}</strong>
             </p>
@@ -87,30 +98,42 @@ export function RequestForm() {
         )}
 
         {step < DONE_STEP && (
-          <div className="flex justify-between gap-3">
-            {step > 0 ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={handleBack}
-              >
-                Bumalik
-              </Button>
-            ) : (
-              <span />
+          <>
+            {submitError && (
+              <p role="alert" className="text-sm text-red-600">
+                {submitError}
+              </p>
             )}
 
-            {step < REVIEW_STEP ? (
-              <Button type="button" size="lg" onClick={handleNext}>
-                Susunod
-              </Button>
-            ) : (
-              <Button type="submit" size="lg">
-                Isumite
-              </Button>
-            )}
-          </div>
+            <div className="flex justify-between gap-3">
+              {step > 0 ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={handleBack}
+                >
+                  Bumalik
+                </Button>
+              ) : (
+                <span />
+              )}
+
+              {step < REVIEW_STEP ? (
+                <Button type="button" size="lg" onClick={handleNext}>
+                  Susunod
+                </Button>
+              ) : (
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={form.formState.isSubmitting}
+                >
+                  {form.formState.isSubmitting ? "Isinusumite..." : "Isumite"}
+                </Button>
+              )}
+            </div>
+          </>
         )}
       </form>
     </div>
