@@ -24,3 +24,17 @@ export type RequestHistoryEntry = {
   comment?: string;
   createdAt: string;
 };
+
+export type TrackedHistoryEntry = {
+  status: RequestStatus;
+  comment: string | null;
+  createdAt: string;
+};
+
+export type TrackedRequest = {
+  referenceNo: string;
+  status: RequestStatus;
+  createdAt: string;
+  documentName: string;
+  history: TrackedHistoryEntry[];
+};
