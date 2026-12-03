@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Inbox, Search } from "lucide-react";
+import { ChevronRight, Inbox, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
@@ -104,44 +104,94 @@ export function RequestTable({ requests }: RequestTableProps) {
           }
         />
       ) : (
-        <div className="overflow-x-auto rounded-lg border bg-card">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-surface text-muted-foreground">
-              <tr>
-                <th className="p-4 font-medium">Reference</th>
-                <th className="p-4 font-medium">Pangalan</th>
-                <th className="p-4 font-medium">Dokumento</th>
-                <th className="p-4 font-medium">Petsa</th>
-                <th className="p-4 font-medium">Status</th>
-                <th className="p-4">
-                  <span className="sr-only">Aksyon</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {filtered.map((r) => (
-                <tr key={r.id}>
-                  <td className="whitespace-nowrap p-4 font-medium">
-                    {r.referenceNo}
-                  </td>
-                  <td className="p-4">{r.fullName}</td>
-                  <td className="p-4">{r.documentName}</td>
-                  <td className="whitespace-nowrap p-4">
-                    {formatDate(r.createdAt)}
-                  </td>
-                  <td className="p-4">
-                    <StatusBadge status={r.status} />
-                  </td>
-                  <td className="p-4 text-right">
-                    <Button asChild variant="outline" size="sm">
-                      <Link href={`/admin/requests/${r.id}`}>Suriin</Link>
-                    </Button>
-                  </td>
+        <>
+          <p aria-live="polite" className="text-sm text-muted-foreground">
+            Ipinapakita ang {filtered.length} sa {requests.length} na request.
+          </p>
+
+          {/* Table para sa malalaking screen */}
+          <div className="hidden overflow-x-auto rounded-lg border bg-card shadow-sm lg:block">
+            <table className="w-full text-left text-sm">
+              <caption className="sr-only">Listahan ng mga request</caption>
+              <thead className="border-b bg-surface text-muted-foreground">
+                <tr>
+                  <th scope="col" className="p-4 font-medium">
+                    Reference
+                  </th>
+                  <th scope="col" className="p-4 font-medium">
+                    Pangalan
+                  </th>
+                  <th scope="col" className="p-4 font-medium">
+                    Dokumento
+                  </th>
+                  <th scope="col" className="p-4 font-medium">
+                    Petsa
+                  </th>
+                  <th scope="col" className="p-4 font-medium">
+                    Status
+                  </th>
+                  <th scope="col" className="p-4">
+                    <span className="sr-only">Aksyon</span>
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y">
+                {filtered.map((r) => (
+                  <tr key={r.id} className="transition-colors hover:bg-surface">
+                    <td className="whitespace-nowrap p-4 font-medium">
+                      {r.referenceNo}
+                    </td>
+                    <td className="p-4">{r.fullName}</td>
+                    <td className="p-4">{r.documentName}</td>
+                    <td className="whitespace-nowrap p-4">
+                      {formatDate(r.createdAt)}
+                    </td>
+                    <td className="p-4">
+                      <StatusBadge status={r.status} />
+                    </td>
+                    <td className="p-4 text-right">
+                      <Button asChild variant="outline" size="sm">
+                        <Link href={`/admin/requests/${r.id}`}>Suriin</Link>
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Listahan ng card para sa tablet at phone */}
+          <ul className="space-y-3 lg:hidden">
+            {filtered.map((r) => (
+              <li
+                key={r.id}
+                className="space-y-3 rounded-lg border bg-card p-4 shadow-sm"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-base font-semibold">{r.fullName}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {r.documentName}
+                    </p>
+                  </div>
+                  <StatusBadge status={r.status} />
+                </div>
+
+                <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+                  <span>{r.referenceNo}</span>
+                  <span>{formatDate(r.createdAt)}</span>
+                </div>
+
+                <Button asChild variant="outline" className="w-full">
+                  <Link href={`/admin/requests/${r.id}`}>
+                    Suriin
+                    <ChevronRight aria-hidden="true" className="size-4" />
+                  </Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );
