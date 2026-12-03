@@ -161,3 +161,26 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* =========================================================
+   Accessibility at responsive na pagpapahusay
+   ========================================================= */
+
+/* Hindi matatakpan ng sticky header ang mga pinupuntahang bahagi */
+html {
+  scroll-padding-top: 5rem;
+}
+
+/* Malinaw na focus ring sa dropdown ng status */
+select:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Sa touch screen, hindi bababa sa 44px ang taas ng mga button */
+@media (pointer: coarse) {
+  button:not([role="radio"]),
+  a[data-slot="button"] {
+    min-height: 2.75rem;
+  }
+}
