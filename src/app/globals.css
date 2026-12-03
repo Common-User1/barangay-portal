@@ -128,3 +128,65 @@
     @apply font-sans;
   }
 }
+/* =========================================================
+   Barangay Portal: design tokens (government blue)
+   Dapat nasa pinakadulo ng file para ma-override ang default
+   ========================================================= */
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --secondary: #eff6ff;
+  --secondary-foreground: #1e3a8a;
+  --accent: #eff6ff;
+  --accent-foreground: #1e3a8a;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+
+  --destructive: #b91c1c;
+  --border: #dbe3ee;
+  --input: #8391a7;
+  --ring: #2563eb;
+  --radius: 0.5rem;
+
+  /* Bagong tokens para sa susunod na mga batch */
+  --surface: #f8fafc;
+  --primary-soft: #eff6ff;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-primary-soft: var(--primary-soft);
+}
+
+@layer base {
+  /* Malinaw na focus para sa keyboard users sa mga link */
+  a:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+
+  ::selection {
+    background: #bfdbfe;
+    color: #0f172a;
+  }
+}
+
+/* Igalang ang setting ng mga user na ayaw ng animation */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
