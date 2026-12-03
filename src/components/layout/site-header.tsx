@@ -1,8 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Landmark } from "lucide-react";
+import { Landmark, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { useAuth } from "@/hooks/use-auth";
@@ -16,14 +17,32 @@ const NAV_LINKS = [
 export function SiteHeader() {
   const pathname = usePathname();
   const { profile, loading } = useAuth();
+
+  // Nakatali ang bukas na menu sa pathname, kaya kusa itong nagsasara kapag lumipat ng pahina
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
+
   const isStaff = profile?.role === "staff" || profile?.role === "admin";
   const links = isStaff
     ? [...NAV_LINKS, { href: "/admin", label: "Admin" }]
     : NAV_LINKS;
+  const name = profile?.fullName || profile?.email || "";
+
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
+  function closeMenu() {
+    setOpenPath(null);
+  }
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-card shadow-sm">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
+    <header
+      className="sticky top-0 z-40 border-b bg-card shadow-sm"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") closeMenu();
+      }}
+    >
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2 text-lg font-bold">
           <span className="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <Landmark aria-hidden="true" className="size-5" />
@@ -31,11 +50,11 @@ export function SiteHeader() {
           Barangay Portal
         </Link>
 
-        <nav aria-label="Pangunahing menu">
-          <ul className="flex flex-wrap items-center gap-1 sm:gap-2">
+        {/* Menu para sa malalaking screen */}
+        <nav aria-label="Pangunahing menu" className="hidden lg:block">
+          <ul className="flex items-center gap-2">
             {links.map((link) => {
-              const active =
-                pathname === link.href || pathname.startsWith(`${link.href}/`);
+              const active = isActive(link.href);
 
               return (
                 <li key={link.href}>
@@ -72,9 +91,7 @@ export function SiteHeader() {
 
             {!loading && profile && (
               <>
-                <li className="hidden px-2 text-sm text-muted-foreground sm:block">
-                  {profile.fullName || profile.email}
-                </li>
+                <li className="px-2 text-sm text-muted-foreground">{name}</li>
                 <li>
                   <LogoutButton />
                 </li>
@@ -82,7 +99,80 @@ export function SiteHeader() {
             )}
           </ul>
         </nav>
+
+        {/* Button ng menu para sa phone at tablet */}
+        <Button
+          type="button"
+          variant="outline"
+          className="size-11 px-0 lg:hidden"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          aria-label={open ? "Isara ang menu" : "Buksan ang menu"}
+          onClick={() => setOpenPath(open ? null : pathname)}
+        >
+          {open ? (
+            <X aria-hidden="true" className="size-5" />
+          ) : (
+            <Menu aria-hidden="true" className="size-5" />
+          )}
+        </Button>
       </div>
+
+      {open && (
+        <nav
+          id="mobile-menu"
+          aria-label="Pangunahing menu"
+          className="border-t bg-card lg:hidden"
+        >
+          <ul className="mx-auto max-w-5xl space-y-1 px-4 py-3 sm:px-6">
+            {links.map((link) => {
+              const active = isActive(link.href);
+
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    onClick={closeMenu}
+                    className={cn(
+                      "flex min-h-11 items-center rounded-md px-3 text-base transition-colors",
+                      active
+                        ? "bg-primary-soft font-medium text-primary"
+                        : "text-foreground hover:bg-muted"
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
+
+            {!loading && !profile && (
+              <li className="grid gap-2 pt-2">
+                <Button asChild variant="outline" className="w-full">
+                  <Link href="/login" onClick={closeMenu}>
+                    Mag-login
+                  </Link>
+                </Button>
+                <Button asChild className="w-full">
+                  <Link href="/register" onClick={closeMenu}>
+                    Gumawa ng account
+                  </Link>
+                </Button>
+              </li>
+            )}
+
+            {!loading && profile && (
+              <li className="flex items-center justify-between gap-3 px-3 pt-2">
+                <span className="truncate text-sm text-muted-foreground">
+                  {name}
+                </span>
+                <LogoutButton />
+              </li>
+            )}
+          </ul>
+        </nav>
+      )}
     </header>
   );
 }
