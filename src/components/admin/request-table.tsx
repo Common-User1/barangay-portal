@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { Inbox, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StatusBadge } from "@/components/requests/status-badge";
@@ -37,6 +39,11 @@ export function RequestTable({ requests }: RequestTableProps) {
     });
   }, [requests, search, statusFilter]);
 
+  function clearFilters() {
+    setSearch("");
+    setStatusFilter("all");
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row">
@@ -46,7 +53,7 @@ export function RequestTable({ requests }: RequestTableProps) {
           </Label>
           <Input
             id="search"
-            className="h-12 text-base"
+            className="h-12 bg-card text-base"
             placeholder="Hanapin ayon sa pangalan, reference number, o dokumento"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -58,7 +65,7 @@ export function RequestTable({ requests }: RequestTableProps) {
           </Label>
           <select
             id="status-filter"
-            className="h-12 w-full rounded-md border bg-card px-3 text-base sm:w-56"
+            className="h-12 w-full rounded-md border border-input bg-card px-3 text-base sm:w-56"
             value={statusFilter}
             onChange={(e) =>
               setStatusFilter(e.target.value as RequestStatus | "all")
@@ -75,13 +82,27 @@ export function RequestTable({ requests }: RequestTableProps) {
       </div>
 
       {requests.length === 0 ? (
-        <p className="rounded-lg border p-8 text-center text-muted-foreground">
-          Wala pang request. Lalabas dito ang mga request kapag may nag-submit.
-        </p>
+        <EmptyState
+          icon={Inbox}
+          title="Wala pang request"
+          description="Lalabas dito ang mga request ng mga residente sa sandaling may mag-submit. Maaari mo itong subukan sa pahina ng Mag-request."
+          action={
+            <Button asChild variant="outline">
+              <Link href="/requests/new">Pumunta sa form ng request</Link>
+            </Button>
+          }
+        />
       ) : filtered.length === 0 ? (
-        <p className="rounded-lg border p-8 text-center text-muted-foreground">
-          Walang tumugma sa hinahanap mo. Subukan ang ibang salita o status.
-        </p>
+        <EmptyState
+          icon={Search}
+          title="Walang tumugma sa hinahanap mo"
+          description="Subukan ang ibang pangalan, reference number, o status."
+          action={
+            <Button type="button" variant="outline" onClick={clearFilters}>
+              I-clear ang paghahanap
+            </Button>
+          }
+        />
       ) : (
         <div className="overflow-x-auto rounded-lg border bg-card">
           <table className="w-full text-left text-sm">
