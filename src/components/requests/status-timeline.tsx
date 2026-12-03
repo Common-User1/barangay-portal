@@ -1,3 +1,4 @@
+import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   REQUEST_STATUS,
@@ -21,7 +22,7 @@ function formatDate(iso: string) {
 
 export function StatusTimeline({ status, history }: StatusTimelineProps) {
   // Kapag rejected, hihinto ang timeline sa "Hindi naaprubahan"
-    // Isama lang ang "Sinusuri" kung dumaan talaga rito ang request
+  // Isama lang ang "Sinusuri" kung dumaan talaga rito ang request
   const wasReviewed = history.some(
     (h) => h.status === REQUEST_STATUS.UNDER_REVIEW
   );
@@ -58,7 +59,7 @@ export function StatusTimeline({ status, history }: StatusTimelineProps) {
                 aria-hidden="true"
                 className={cn(
                   "absolute left-5 top-10 h-[calc(100%-2.5rem)] w-0.5 -translate-x-1/2",
-                  isDone ? "bg-green-600" : "bg-gray-200"
+                  isDone ? "bg-green-700" : "bg-border"
                 )}
               />
             )}
@@ -66,36 +67,57 @@ export function StatusTimeline({ status, history }: StatusTimelineProps) {
             <div
               className={cn(
                 "z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 text-base font-semibold",
-                isDone && "border-green-600 bg-green-600 text-white",
+                isDone && "border-green-700 bg-green-700 text-white",
                 isCurrent &&
                   !isRejected &&
-                  "border-blue-600 bg-blue-600 text-white",
-                isCurrent && isRejected && "border-red-600 bg-red-600 text-white",
-                !isDone && !isCurrent && "border-gray-300 bg-white text-gray-400"
+                  "border-primary bg-primary text-primary-foreground",
+                isCurrent &&
+                  isRejected &&
+                  "border-destructive bg-destructive text-white",
+                !isDone &&
+                  !isCurrent &&
+                  "border-input bg-card text-muted-foreground"
               )}
             >
-              {isDone ? "✓" : isRejected ? "✕" : index + 1}
+              {isDone ? (
+                <Check aria-hidden="true" className="size-5" />
+              ) : isRejected ? (
+                <X aria-hidden="true" className="size-5" />
+              ) : (
+                index + 1
+              )}
             </div>
 
             <div className="space-y-1 pt-1.5">
               <p
                 className={cn(
                   "text-base",
-                  isCurrent ? "font-semibold" : "text-gray-500"
+                  isCurrent
+                    ? "font-semibold text-foreground"
+                    : "text-muted-foreground"
                 )}
               >
                 {config.label}
+                {isDone && <span className="sr-only"> (tapos na)</span>}
+                {isCurrent && <span className="sr-only"> (kasalukuyan)</span>}
               </p>
               {(isDone || isCurrent) && (
-                <p className="text-sm text-gray-600">{config.description}</p>
+                <p className="text-sm text-muted-foreground">
+                  {config.description}
+                </p>
               )}
               {entry && (
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted-foreground">
                   {formatDate(entry.createdAt)}
                 </p>
               )}
               {entry?.comment && (
-                <p className="rounded-md bg-gray-50 p-3 text-sm text-gray-700">
+                <p
+                  className={cn(
+                    "rounded-md border-l-4 bg-muted p-3 text-sm text-foreground",
+                    isRejected ? "border-destructive/50" : "border-primary/40"
+                  )}
+                >
                   {entry.comment}
                 </p>
               )}
