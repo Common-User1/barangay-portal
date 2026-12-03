@@ -4,8 +4,10 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldError } from "@/components/ui/field-error";
 import { StatusBadge } from "@/components/requests/status-badge";
 import { StatusTimeline } from "@/components/requests/status-timeline";
+import { fieldAria } from "@/lib/form-aria";
 import { getRequestByReference } from "@/services/requests.service";
 import type { TrackedRequest } from "@/types/request";
 
@@ -53,38 +55,37 @@ export function TrackForm() {
         <div className="flex flex-col gap-3 sm:flex-row">
           <Input
             id="referenceNo"
-            className="h-12 text-base"
+            className="h-12 bg-card text-base"
             placeholder="BRG-123456-AB12"
             autoComplete="off"
             value={referenceNo}
             onChange={(e) => setReferenceNo(e.target.value)}
+            {...fieldAria("referenceNo", !!error)}
           />
           <Button type="submit" size="lg" disabled={loading}>
             {loading ? "Hinahanap..." : "Hanapin"}
           </Button>
         </div>
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        <FieldError id="referenceNo-error" message={error} />
       </form>
 
-      {result && (
-        <section className="space-y-6 rounded-lg border p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-semibold">{result.documentName}</h2>
-              <p className="text-sm text-muted-foreground">
-                Reference number: {result.referenceNo}
-              </p>
+      <div aria-live="polite">
+        {result && (
+          <section className="space-y-6 rounded-xl border bg-card p-6 shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-semibold">{result.documentName}</h2>
+                <p className="text-sm text-muted-foreground">
+                  Reference number: {result.referenceNo}
+                </p>
+              </div>
+              <StatusBadge status={result.status} />
             </div>
-            <StatusBadge status={result.status} />
-          </div>
 
-          <StatusTimeline status={result.status} history={result.history} />
-        </section>
-      )}
+            <StatusTimeline status={result.status} history={result.history} />
+          </section>
+        )}
+      </div>
     </div>
   );
 }
