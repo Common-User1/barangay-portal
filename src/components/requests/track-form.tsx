@@ -60,12 +60,16 @@ export function TrackForm() {
             autoComplete="off"
             value={referenceNo}
             onChange={(e) => setReferenceNo(e.target.value)}
-            {...fieldAria("referenceNo", !!error)}
+            {...fieldAria("referenceNo", !!error, true)}
           />
           <Button type="submit" size="lg" disabled={loading}>
             {loading ? "Hinahanap..." : "Hanapin"}
           </Button>
         </div>
+        <p id="referenceNo-hint" className="text-sm text-muted-foreground">
+          Makikita ang reference number sa screen pagkatapos mong isumite ang
+          request.
+        </p>
         <FieldError id="referenceNo-error" message={error} />
       </form>
 
