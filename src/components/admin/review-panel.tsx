@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { ChevronLeft, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Label } from "@/components/ui/label";
@@ -27,6 +27,18 @@ type ReviewPanelProps = {
   requestId: string;
 };
 
+function BackLink() {
+  return (
+    <Link
+      href="/admin"
+      className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+    >
+      <ChevronLeft aria-hidden="true" className="size-4" />
+      Bumalik sa listahan
+    </Link>
+  );
+}
+
 function ReviewSkeleton() {
   return (
     <div role="status" className="space-y-6">
@@ -36,11 +48,14 @@ function ReviewSkeleton() {
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-7 w-24 rounded-full" />
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-6">
-          <div className="space-y-px overflow-hidden rounded-lg border bg-card">
+      <div className="grid gap-6 lg:grid-cols-5">
+        <div className="space-y-6 lg:col-span-3">
+          <div className="overflow-hidden rounded-lg border bg-card">
             {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="flex gap-4 border-b p-4 last:border-b-0">
+              <div
+                key={index}
+                className="flex gap-4 border-b px-5 py-4 last:border-b-0"
+              >
                 <Skeleton className="h-4 w-28" />
                 <Skeleton className="h-4 flex-1" />
               </div>
@@ -48,7 +63,7 @@ function ReviewSkeleton() {
           </div>
           <Skeleton className="h-40 w-full" />
         </div>
-        <Skeleton className="h-80 w-full" />
+        <Skeleton className="h-80 w-full lg:col-span-2" />
       </div>
     </div>
   );
@@ -160,38 +175,51 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
 
   return (
     <div className="space-y-6">
-      <Link href="/admin" className="text-sm text-primary hover:underline">
-        Bumalik sa listahan
-      </Link>
+      <BackLink />
 
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-2xl font-bold">{detail.documentName}</h1>
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold">{detail.documentName}</h1>
+          <p className="text-sm text-muted-foreground">
+            Reference number: {detail.referenceNo}
+          </p>
+        </div>
         <StatusBadge status={detail.status} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="space-y-6">
-          <dl className="divide-y rounded-lg border bg-card">
-            {rows.map((row) => (
-              <div key={row.label} className="grid grid-cols-3 gap-2 p-4">
-                <dt className="text-sm text-muted-foreground">{row.label}</dt>
-                <dd className="col-span-2 text-base font-medium">
-                  {row.isPhone ? (
-                    <a
-                      href={`tel:${row.value}`}
-                      className="text-primary hover:underline"
-                    >
-                      {row.value}
-                    </a>
-                  ) : (
-                    row.value
-                  )}
-                </dd>
-              </div>
-            ))}
-          </dl>
+      <div className="grid gap-6 lg:grid-cols-5">
+        <section className="space-y-6 lg:col-span-3">
+          <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
+            <h2 className="border-b bg-surface px-5 py-3 text-lg font-semibold">
+              Detalye ng request
+            </h2>
+            <dl className="divide-y">
+              {rows.map((row) => (
+                <div
+                  key={row.label}
+                  className="grid gap-1 px-5 py-4 sm:grid-cols-3 sm:gap-2"
+                >
+                  <dt className="text-sm text-muted-foreground">
+                    {row.label}
+                  </dt>
+                  <dd className="break-words text-base font-medium sm:col-span-2">
+                    {row.isPhone ? (
+                      <a
+                        href={`tel:${row.value}`}
+                        className="text-primary hover:underline"
+                      >
+                        {row.value}
+                      </a>
+                    ) : (
+                      row.value
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
 
-          <div className="space-y-4 rounded-lg border bg-card p-5">
+          <div className="space-y-4 rounded-lg border bg-card p-5 shadow-sm">
             <h2 className="text-lg font-semibold">I-update ang status</h2>
 
             {actions.length === 0 ? (
@@ -216,13 +244,14 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
 
                 {actionError && <Notice variant="error">{actionError}</Notice>}
 
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                   {actions.map((action) => (
                     <Button
                       key={action.to}
                       type="button"
                       size="lg"
                       variant={action.variant}
+                      className="w-full sm:w-auto"
                       disabled={saving}
                       onClick={() => handleAction(action)}
                     >
@@ -237,7 +266,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
           </div>
         </section>
 
-        <section className="space-y-4 rounded-lg border bg-card p-5">
+        <section className="space-y-4 self-start rounded-lg border bg-card p-5 shadow-sm lg:sticky lg:top-24 lg:col-span-2">
           <h2 className="text-lg font-semibold">Timeline</h2>
           <StatusTimeline status={detail.status} history={detail.history} />
         </section>
