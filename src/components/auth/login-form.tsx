@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -13,7 +12,6 @@ import { getCurrentProfile, signIn } from "@/services/auth.service";
 import { loginSchema, type LoginFormValues } from "@/lib/validations/auth";
 
 export function LoginForm() {
-  const router = useRouter();
   const [submitError, setSubmitError] = useState("");
 
   const {
@@ -27,16 +25,29 @@ export function LoginForm() {
 
   async function onSubmit(values: LoginFormValues) {
     setSubmitError("");
+
     try {
       await signIn(values);
-      const profile = await getCurrentProfile();
-      // Ang staff at admin ay dadalhin sa admin area
-      router.push(profile && profile.role !== "resident" ? "/admin" : "/");
     } catch (error) {
       setSubmitError(
         error instanceof Error ? error.message : "May nangyaring problema."
       );
+      return;
     }
+
+    // Kung hindi makuha ang profile, dadalhin pa rin sa unang pahina
+    let destination = "/";
+    try {
+      const profile = await getCurrentProfile();
+      if (profile && profile.role !== "resident") {
+        destination = "/admin";
+      }
+    } catch (error) {
+      console.error("Profile error:", error);
+    }
+
+    // Buong pag-load ng pahina para siguradong nababasa ang bagong session
+    window.location.assign(destination);
   }
 
   return (
