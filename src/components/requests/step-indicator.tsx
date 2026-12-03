@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type StepIndicatorProps = {
@@ -8,7 +9,7 @@ type StepIndicatorProps = {
 export function StepIndicator({ steps, currentStep }: StepIndicatorProps) {
   return (
     <nav aria-label="Progreso ng form">
-      <ol className="flex items-center gap-2">
+      <ol className="flex items-start gap-2">
         {steps.map((label, index) => {
           const isDone = index < currentStep;
           const isCurrent = index === currentStep;
@@ -22,20 +23,33 @@ export function StepIndicator({ steps, currentStep }: StepIndicatorProps) {
               <div
                 className={cn(
                   "flex h-10 w-10 items-center justify-center rounded-full border-2 text-base font-semibold",
-                  isDone && "border-green-600 bg-green-600 text-white",
-                  isCurrent && "border-blue-600 bg-blue-600 text-white",
-                  !isDone && !isCurrent && "border-gray-300 text-gray-500"
+                  isDone && "border-green-700 bg-green-700 text-white",
+                  isCurrent &&
+                    "border-primary bg-primary text-primary-foreground",
+                  !isDone &&
+                    !isCurrent &&
+                    "border-input bg-card text-muted-foreground"
                 )}
               >
-                {isDone ? "✓" : index + 1}
+                {isDone ? (
+                  <Check aria-hidden="true" className="size-5" />
+                ) : (
+                  index + 1
+                )}
               </div>
               <span
                 className={cn(
                   "text-center text-sm",
-                  isCurrent ? "font-semibold" : "text-gray-500"
+                  isCurrent
+                    ? "font-semibold text-foreground"
+                    : "text-muted-foreground"
                 )}
               >
                 {label}
+                {isDone && <span className="sr-only"> (tapos na)</span>}
+                {isCurrent && (
+                  <span className="sr-only"> (kasalukuyang hakbang)</span>
+                )}
               </span>
             </li>
           );
