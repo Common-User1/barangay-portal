@@ -3,12 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { CircleCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldError } from "@/components/ui/field-error";
+import { RequiredMark } from "@/components/ui/required-mark";
+import { fieldAria } from "@/lib/form-aria";
 import { signUp } from "@/services/auth.service";
 import {
   registerSchema,
@@ -57,7 +60,11 @@ export function RegisterForm() {
 
   if (needsConfirmation) {
     return (
-      <div className="space-y-3 rounded-lg border border-green-200 bg-green-50 p-6">
+      <div
+        role="status"
+        className="space-y-3 rounded-lg border border-green-200 bg-green-50 p-6"
+      >
+        <CircleCheck aria-hidden="true" className="size-8 text-green-700" />
         <h2 className="text-xl font-semibold">Tingnan ang email mo</h2>
         <p className="text-foreground">
           Nagpadala kami ng link para i-confirm ang account mo. Pagkatapos
@@ -72,53 +79,79 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+      <p className="text-sm text-muted-foreground">
+        Ang may * ay kailangang sagutan.
+      </p>
+
       <div className="space-y-2">
-        <Label htmlFor="fullName">Buong pangalan</Label>
+        <Label htmlFor="fullName">
+          Buong pangalan
+          <RequiredMark />
+        </Label>
         <Input
           id="fullName"
           className="h-12 text-base"
           placeholder="Juan Dela Cruz"
           autoComplete="name"
+          {...fieldAria("fullName", !!errors.fullName)}
           {...register("fullName")}
         />
-        <FieldError message={errors.fullName?.message} />
+        <FieldError id="fullName-error" message={errors.fullName?.message} />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">
+          Email
+          <RequiredMark />
+        </Label>
         <Input
           id="email"
           type="email"
           className="h-12 text-base"
           placeholder="juan@email.com"
           autoComplete="email"
+          {...fieldAria("email", !!errors.email)}
           {...register("email")}
         />
-        <FieldError message={errors.email?.message} />
+        <FieldError id="email-error" message={errors.email?.message} />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
+        <Label htmlFor="password">
+          Password
+          <RequiredMark />
+        </Label>
         <Input
           id="password"
           type="password"
           className="h-12 text-base"
           autoComplete="new-password"
+          {...fieldAria("password", !!errors.password, true)}
           {...register("password")}
         />
-        <FieldError message={errors.password?.message} />
+        <p id="password-hint" className="text-sm text-muted-foreground">
+          Hindi bababa sa 8 karakter.
+        </p>
+        <FieldError id="password-error" message={errors.password?.message} />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="confirmPassword">Ulitin ang password</Label>
+        <Label htmlFor="confirmPassword">
+          Ulitin ang password
+          <RequiredMark />
+        </Label>
         <Input
           id="confirmPassword"
           type="password"
           className="h-12 text-base"
           autoComplete="new-password"
+          {...fieldAria("confirmPassword", !!errors.confirmPassword)}
           {...register("confirmPassword")}
         />
-        <FieldError message={errors.confirmPassword?.message} />
+        <FieldError
+          id="confirmPassword-error"
+          message={errors.confirmPassword?.message}
+        />
       </div>
 
       <FieldError message={submitError} />

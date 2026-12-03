@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldError } from "@/components/ui/field-error";
+import { fieldAria } from "@/lib/form-aria";
 import { getCurrentProfile, signIn } from "@/services/auth.service";
 import { loginSchema, type LoginFormValues } from "@/lib/validations/auth";
 
@@ -61,9 +62,10 @@ export function LoginForm() {
           className="h-12 text-base"
           placeholder="juan@email.com"
           autoComplete="email"
+          {...fieldAria("email", !!errors.email)}
           {...register("email")}
         />
-        <FieldError message={errors.email?.message} />
+        <FieldError id="email-error" message={errors.email?.message} />
       </div>
 
       <div className="space-y-2">
@@ -73,9 +75,10 @@ export function LoginForm() {
           type="password"
           className="h-12 text-base"
           autoComplete="current-password"
+          {...fieldAria("password", !!errors.password)}
           {...register("password")}
         />
-        <FieldError message={errors.password?.message} />
+        <FieldError id="password-error" message={errors.password?.message} />
       </div>
 
       <FieldError message={submitError} />
