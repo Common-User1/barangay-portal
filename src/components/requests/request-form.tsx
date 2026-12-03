@@ -72,6 +72,7 @@ export function RequestForm() {
       <form
         onSubmit={async (e) => {
           e.preventDefault();
+          // Isusumite lang kapag nasa Review step
           if (step === REVIEW_STEP) {
             await form.handleSubmit(onSubmit)(e);
           }
@@ -118,6 +119,7 @@ export function RequestForm() {
             <div className="flex justify-between gap-3">
               {step > 0 ? (
                 <Button
+                  key="back"
                   type="button"
                   variant="outline"
                   size="lg"
@@ -130,11 +132,17 @@ export function RequestForm() {
               )}
 
               {step < REVIEW_STEP ? (
-                <Button type="button" size="lg" onClick={handleNext}>
+                <Button
+                  key="next"
+                  type="button"
+                  size="lg"
+                  onClick={handleNext}
+                >
                   Susunod
                 </Button>
               ) : (
                 <Button
+                  key="submit"
                   type="submit"
                   size="lg"
                   disabled={form.formState.isSubmitting}
