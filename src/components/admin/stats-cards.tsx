@@ -25,8 +25,8 @@ export function StatsCards({ requests }: StatsCardsProps) {
   return (
     <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat) => (
-        <div key={stat.label} className="rounded-lg border bg-white p-5">
-          <dt className="text-sm text-gray-600">{stat.label}</dt>
+        <div key={stat.label} className="rounded-lg border bg-card p-5">
+          <dt className="text-sm text-muted-foreground">{stat.label}</dt>
           <dd className="mt-1 text-3xl font-bold">{stat.value}</dd>
         </div>
       ))}

@@ -13,7 +13,7 @@ type Props = {
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p role="alert" className="text-sm text-red-600">
+    <p role="alert" className="text-sm text-destructive">
       {message}
     </p>
   );
@@ -29,7 +29,7 @@ export function DetailsStep({ form }: Props) {
     <div className="space-y-5">
       <div>
         <h2 className="text-xl font-semibold">Ilagay ang iyong detalye</h2>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted-foreground">
           Siguraduhing tama ang impormasyon.
         </p>
       </div>

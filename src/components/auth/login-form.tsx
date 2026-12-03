@@ -89,9 +89,9 @@ export function LoginForm() {
         {isSubmitting ? "Nagla-login..." : "Mag-login"}
       </Button>
 
-      <p className="text-center text-sm text-gray-600">
+      <p className="text-center text-sm text-muted-foreground">
         Wala ka pang account?{" "}
-        <Link href="/register" className="text-blue-700 hover:underline">
+        <Link href="/register" className="text-primary hover:underline">
           Gumawa ng account
         </Link>
       </p>

@@ -29,7 +29,7 @@ export default function Home() {
           <h1 className="text-3xl font-bold sm:text-5xl">
             Mga serbisyo ng barangay, online na.
           </h1>
-          <p className="mx-auto max-w-2xl text-lg text-gray-600">
+          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
             Mag-request ng clearance at mga sertipiko nang hindi na pumipila sa
             barangay hall. Madali, mabilis, at masusubaybayan mo ang status.
           </p>
@@ -48,7 +48,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="bg-gray-50 px-4 py-14">
+        <section className="bg-surface px-4 py-14">
           <div className="mx-auto max-w-5xl space-y-8">
             <h2 className="text-center text-2xl font-semibold">
               Paano ito gumagana
@@ -57,13 +57,13 @@ export default function Home() {
               {HOW_IT_WORKS.map((item, index) => (
                 <li
                   key={item.title}
-                  className="space-y-2 rounded-lg border bg-white p-6"
+                  className="space-y-2 rounded-lg border bg-card p-6"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 font-semibold text-white">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-semibold text-white">
                     {index + 1}
                   </span>
                   <h3 className="text-lg font-semibold">{item.title}</h3>
-                  <p className="text-gray-600">{item.description}</p>
+                  <p className="text-muted-foreground">{item.description}</p>
                 </li>
               ))}
             </ol>
@@ -79,7 +79,7 @@ export default function Home() {
               {DOCUMENT_TYPES.map((doc) => (
                 <li key={doc.id} className="space-y-1 rounded-lg border p-5">
                   <h3 className="text-lg font-semibold">{doc.name}</h3>
-                  <p className="text-gray-600">{doc.description}</p>
+                  <p className="text-muted-foreground">{doc.description}</p>
                   <p className="text-sm font-medium">
                     Bayad: {doc.fee === 0 ? "Libre" : `₱${doc.fee}`}
                   </p>
@@ -90,7 +90,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t p-6 text-center text-sm text-gray-600">
+      <footer className="border-t p-6 text-center text-sm text-muted-foreground">
         © 2026 Barangay Services Portal. Proyekto para sa portfolio.
       </footer>
     </div>

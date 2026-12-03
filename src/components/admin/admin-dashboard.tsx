@@ -40,19 +40,19 @@ export function AdminDashboard() {
     <>
       <div>
         <h1 className="text-2xl font-bold">Mga request</h1>
-        <p className="text-gray-600">
+        <p className="text-muted-foreground">
           Suriin ang mga request ng mga residente at i-update ang status nila.
         </p>
       </div>
 
       {loading && (
-        <p role="status" className="text-gray-600">
+        <p role="status" className="text-muted-foreground">
           Kinukuha ang mga request...
         </p>
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}

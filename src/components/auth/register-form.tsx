@@ -59,7 +59,7 @@ export function RegisterForm() {
     return (
       <div className="space-y-3 rounded-lg border border-green-200 bg-green-50 p-6">
         <h2 className="text-xl font-semibold">Tingnan ang email mo</h2>
-        <p className="text-gray-700">
+        <p className="text-foreground">
           Nagpadala kami ng link para i-confirm ang account mo. Pagkatapos
           mag-confirm, pwede ka nang mag-login.
         </p>
@@ -132,9 +132,9 @@ export function RegisterForm() {
         {isSubmitting ? "Gumagawa ng account..." : "Gumawa ng account"}
       </Button>
 
-      <p className="text-center text-sm text-gray-600">
+      <p className="text-center text-sm text-muted-foreground">
         May account ka na?{" "}
-        <Link href="/login" className="text-blue-700 hover:underline">
+        <Link href="/login" className="text-primary hover:underline">
           Mag-login
         </Link>
       </p>

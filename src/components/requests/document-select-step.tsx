@@ -21,7 +21,7 @@ export function DocumentSelectStep({ form }: Props) {
     <div className="space-y-4">
       <div>
         <h2 className="text-xl font-semibold">Anong dokumento ang kailangan mo?</h2>
-        <p className="text-sm text-gray-600">Pumili ng isa.</p>
+        <p className="text-sm text-muted-foreground">Pumili ng isa.</p>
       </div>
 
       <RadioGroup
@@ -35,18 +35,18 @@ export function DocumentSelectStep({ form }: Props) {
           <Label
             key={doc.id}
             htmlFor={doc.id}
-            className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 hover:bg-gray-50"
+            className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 hover:bg-surface"
           >
             <RadioGroupItem value={doc.id} id={doc.id} className="mt-1" />
             <div className="space-y-1">
               <p className="text-base font-semibold">{doc.name}</p>
-              <p className="text-sm font-normal text-gray-600">
+              <p className="text-sm font-normal text-muted-foreground">
                 {doc.description}
               </p>
-              <p className="text-sm font-normal text-gray-600">
+              <p className="text-sm font-normal text-muted-foreground">
                 Bayad: {doc.fee === 0 ? "Libre" : `₱${doc.fee}`}
               </p>
-              <p className="text-sm font-normal text-gray-600">
+              <p className="text-sm font-normal text-muted-foreground">
                 Kailangan: {doc.requirements.join(", ")}
               </p>
             </div>
@@ -55,7 +55,7 @@ export function DocumentSelectStep({ form }: Props) {
       </RadioGroup>
 
       {errors.documentTypeId && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-destructive">
           {errors.documentTypeId.message}
         </p>
       )}

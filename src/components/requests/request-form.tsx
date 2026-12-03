@@ -90,10 +90,10 @@ export function RequestForm() {
             <h2 className="text-xl font-semibold">
               Naisumite na ang request mo!
             </h2>
-            <p className="text-gray-700">
+            <p className="text-foreground">
               Reference number: <strong>{referenceNo}</strong>
             </p>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-muted-foreground">
               Itago ang reference number na ito para masubaybayan ang request
               mo.
             </p>
@@ -111,7 +111,7 @@ export function RequestForm() {
         {step < DONE_STEP && (
           <>
             {submitError && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-sm text-destructive">
                 {submitError}
               </p>
             )}

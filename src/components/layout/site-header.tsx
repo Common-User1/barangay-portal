@@ -15,7 +15,7 @@ export function SiteHeader() {
   const isStaff = profile?.role === "staff" || profile?.role === "admin";
 
   return (
-    <header className="border-b bg-white">
+    <header className="border-b bg-card">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 p-4">
         <Link href="/" className="text-lg font-bold">
           Barangay Portal
@@ -27,7 +27,7 @@ export function SiteHeader() {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="rounded-md px-2 py-2 text-base text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+                  className="rounded-md px-2 py-2 text-base text-foreground hover:bg-muted hover:text-foreground"
                 >
                   {link.label}
                 </Link>
@@ -38,7 +38,7 @@ export function SiteHeader() {
               <li>
                 <Link
                   href="/admin"
-                  className="rounded-md px-2 py-2 text-base text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+                  className="rounded-md px-2 py-2 text-base text-foreground hover:bg-muted hover:text-foreground"
                 >
                   Admin
                 </Link>
@@ -62,7 +62,7 @@ export function SiteHeader() {
 
             {!loading && profile && (
               <>
-                <li className="text-sm text-gray-600">
+                <li className="text-sm text-muted-foreground">
                   {profile.fullName || profile.email}
                 </li>
                 <li>

@@ -64,7 +64,7 @@ export function TrackForm() {
           </Button>
         </div>
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         )}
@@ -75,7 +75,7 @@ export function TrackForm() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-xl font-semibold">{result.documentName}</h2>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Reference number: {result.referenceNo}
               </p>
             </div>

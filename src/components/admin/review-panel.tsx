@@ -86,7 +86,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
 
   if (loading) {
     return (
-      <p role="status" className="text-gray-600">
+      <p role="status" className="text-muted-foreground">
         Kinukuha ang request...
       </p>
     );
@@ -94,7 +94,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
 
   if (loadError) {
     return (
-      <p role="alert" className="text-sm text-red-600">
+      <p role="alert" className="text-sm text-destructive">
         {loadError}
       </p>
     );
@@ -103,7 +103,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
   if (!detail) {
     return (
       <div className="space-y-3">
-        <p className="text-gray-700">Walang nahanap na request.</p>
+        <p className="text-foreground">Walang nahanap na request.</p>
         <Button asChild variant="outline">
           <Link href="/admin">Bumalik sa listahan</Link>
         </Button>
@@ -126,7 +126,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
 
   return (
     <div className="space-y-6">
-      <Link href="/admin" className="text-sm text-blue-700 hover:underline">
+      <Link href="/admin" className="text-sm text-primary hover:underline">
         Bumalik sa listahan
       </Link>
 
@@ -137,15 +137,15 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="space-y-6">
-          <dl className="divide-y rounded-lg border bg-white">
+          <dl className="divide-y rounded-lg border bg-card">
             {rows.map((row) => (
               <div key={row.label} className="grid grid-cols-3 gap-2 p-4">
-                <dt className="text-sm text-gray-600">{row.label}</dt>
+                <dt className="text-sm text-muted-foreground">{row.label}</dt>
                 <dd className="col-span-2 text-base font-medium">
                   {row.isPhone ? (
                     <a
                       href={`tel:${row.value}`}
-                      className="text-blue-700 hover:underline"
+                      className="text-primary hover:underline"
                     >
                       {row.value}
                     </a>
@@ -157,11 +157,11 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
             ))}
           </dl>
 
-          <div className="space-y-4 rounded-lg border bg-white p-5">
+          <div className="space-y-4 rounded-lg border bg-card p-5">
             <h2 className="text-lg font-semibold">I-update ang status</h2>
 
             {actions.length === 0 ? (
-              <p className="text-gray-600">
+              <p className="text-muted-foreground">
                 Tapos na ang request na ito. Wala nang susunod na hakbang.
               </p>
             ) : (
@@ -181,7 +181,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
                 </div>
 
                 {actionError && (
-                  <p role="alert" className="text-sm text-red-600">
+                  <p role="alert" className="text-sm text-destructive">
                     {actionError}
                   </p>
                 )}
@@ -211,7 +211,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
           </div>
         </section>
 
-        <section className="space-y-4 rounded-lg border bg-white p-5">
+        <section className="space-y-4 rounded-lg border bg-card p-5">
           <h2 className="text-lg font-semibold">Timeline</h2>
           <StatusTimeline status={detail.status} history={detail.history} />
         </section>

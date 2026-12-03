@@ -14,7 +14,7 @@ export default function ReviewPage({ params }: PageProps) {
   return (
     <Suspense
       fallback={
-        <p role="status" className="text-gray-600">
+        <p role="status" className="text-muted-foreground">
           Sandali lang...
         </p>
       }

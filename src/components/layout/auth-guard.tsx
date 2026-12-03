@@ -26,7 +26,7 @@ export function AuthGuard({ allowedRoles, children }: AuthGuardProps) {
 
   if (loading || !allowed) {
     return (
-      <p role="status" className="p-6 text-gray-600">
+      <p role="status" className="p-6 text-muted-foreground">
         Sandali lang...
       </p>
     );

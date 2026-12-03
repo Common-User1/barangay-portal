@@ -28,7 +28,7 @@ export function ReviewStep({ form }: Props) {
     <div className="space-y-4">
       <div>
         <h2 className="text-xl font-semibold">Suriin ang iyong request</h2>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted-foreground">
           Tingnan kung tama ang lahat bago isumite.
         </p>
       </div>
@@ -36,7 +36,7 @@ export function ReviewStep({ form }: Props) {
       <dl className="divide-y rounded-lg border">
         {rows.map((row) => (
           <div key={row.label} className="grid grid-cols-3 gap-2 p-4">
-            <dt className="text-sm text-gray-600">{row.label}</dt>
+            <dt className="text-sm text-muted-foreground">{row.label}</dt>
             <dd className="col-span-2 text-base font-medium">{row.value}</dd>
           </div>
         ))}
