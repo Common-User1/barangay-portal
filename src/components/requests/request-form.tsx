@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { CircleCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field-error";
 import { StepIndicator } from "@/components/requests/step-indicator";
 import { DocumentSelectStep } from "@/components/requests/document-select-step";
 import { DetailsStep } from "@/components/requests/details-step";
@@ -25,6 +27,9 @@ export function RequestForm() {
   const [referenceNo, setReferenceNo] = useState("");
   const [submitError, setSubmitError] = useState("");
 
+  const topRef = useRef<HTMLDivElement>(null);
+  const previousStep = useRef(step);
+
   const form = useForm<RequestFormValues>({
     resolver: zodResolver(requestSchema),
     defaultValues: {
@@ -36,6 +41,20 @@ export function RequestForm() {
     },
     mode: "onTouched",
   });
+
+  // Kapag lumipat ng hakbang, umakyat sa itaas ng form (mahalaga sa phone)
+  useEffect(() => {
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    topRef.current?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }, [step]);
 
   async function handleNext() {
     const isValid = await form.trigger(STEP_FIELDS[step]);
@@ -66,7 +85,7 @@ export function RequestForm() {
   }
 
   return (
-    <div className="space-y-8">
+    <div ref={topRef} className="scroll-mt-24 space-y-8">
       <StepIndicator steps={STEP_LABELS} currentStep={step} />
 
       <form
@@ -85,13 +104,22 @@ export function RequestForm() {
         {step === REVIEW_STEP && <ReviewStep form={form} />}
 
         {step === DONE_STEP && (
-          <div className="space-y-4 rounded-lg border border-green-200 bg-green-50 p-6 text-center">
-            <p className="text-4xl">✓</p>
+          <div
+            role="status"
+            className="space-y-4 rounded-lg border border-green-200 bg-green-50 p-6 text-center"
+          >
+            <CircleCheck
+              aria-hidden="true"
+              className="mx-auto size-12 text-green-700"
+            />
             <h2 className="text-xl font-semibold">
               Naisumite na ang request mo!
             </h2>
             <p className="text-foreground">
-              Reference number: <strong>{referenceNo}</strong>
+              Reference number:{" "}
+              <strong className="rounded-md border bg-card px-2 py-1 tracking-wide">
+                {referenceNo}
+              </strong>
             </p>
             <p className="text-sm text-muted-foreground">
               Itago ang reference number na ito para masubaybayan ang request
@@ -110,11 +138,7 @@ export function RequestForm() {
 
         {step < DONE_STEP && (
           <>
-            {submitError && (
-              <p role="alert" className="text-sm text-destructive">
-                {submitError}
-              </p>
-            )}
+            <FieldError message={submitError} />
 
             <div className="flex justify-between gap-3">
               {step > 0 ? (
