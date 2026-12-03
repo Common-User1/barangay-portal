@@ -2,8 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Label } from "@/components/ui/label";
+import { Notice } from "@/components/ui/notice";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { StatusBadge } from "@/components/requests/status-badge";
 import { StatusTimeline } from "@/components/requests/status-timeline";
@@ -22,6 +26,33 @@ import type { AdminRequestDetail } from "@/types/admin";
 type ReviewPanelProps = {
   requestId: string;
 };
+
+function ReviewSkeleton() {
+  return (
+    <div role="status" className="space-y-6">
+      <span className="sr-only">Kinukuha ang request...</span>
+      <Skeleton className="h-4 w-36" />
+      <div className="flex items-start justify-between gap-3">
+        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-7 w-24 rounded-full" />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="space-y-6">
+          <div className="space-y-px overflow-hidden rounded-lg border bg-card">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div key={index} className="flex gap-4 border-b p-4 last:border-b-0">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-4 flex-1" />
+              </div>
+            ))}
+          </div>
+          <Skeleton className="h-40 w-full" />
+        </div>
+        <Skeleton className="h-80 w-full" />
+      </div>
+    </div>
+  );
+}
 
 export function ReviewPanel({ requestId }: ReviewPanelProps) {
   const [detail, setDetail] = useState<AdminRequestDetail | null>(null);
@@ -85,29 +116,32 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
   }
 
   if (loading) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        Kinukuha ang request...
-      </p>
-    );
+    return <ReviewSkeleton />;
   }
 
   if (loadError) {
     return (
-      <p role="alert" className="text-sm text-destructive">
-        {loadError}
-      </p>
+      <div className="space-y-3">
+        <Notice variant="error">{loadError}</Notice>
+        <Button asChild variant="outline">
+          <Link href="/admin">Bumalik sa listahan</Link>
+        </Button>
+      </div>
     );
   }
 
   if (!detail) {
     return (
-      <div className="space-y-3">
-        <p className="text-foreground">Walang nahanap na request.</p>
-        <Button asChild variant="outline">
-          <Link href="/admin">Bumalik sa listahan</Link>
-        </Button>
-      </div>
+      <EmptyState
+        icon={Search}
+        title="Walang nahanap na request"
+        description="Maaaring nabura na ito o mali ang link. Bumalik sa listahan para makita ang mga kasalukuyang request."
+        action={
+          <Button asChild variant="outline">
+            <Link href="/admin">Bumalik sa listahan</Link>
+          </Button>
+        }
+      />
     );
   }
 
@@ -180,11 +214,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
                   />
                 </div>
 
-                {actionError && (
-                  <p role="alert" className="text-sm text-destructive">
-                    {actionError}
-                  </p>
-                )}
+                {actionError && <Notice variant="error">{actionError}</Notice>}
 
                 <div className="flex flex-wrap gap-3">
                   {actions.map((action) => (
@@ -203,11 +233,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
               </>
             )}
 
-            {success && (
-              <p role="status" className="text-sm text-green-700">
-                {success}
-              </p>
-            )}
+            {success && <Notice variant="success">{success}</Notice>}
           </div>
         </section>
 
