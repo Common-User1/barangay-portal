@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/hooks/use-auth";
 import type { UserRole } from "@/services/auth.service";
 
@@ -26,9 +27,13 @@ export function AuthGuard({ allowedRoles, children }: AuthGuardProps) {
 
   if (loading || !allowed) {
     return (
-      <p role="status" className="p-6 text-muted-foreground">
-        Sandali lang...
-      </p>
+      <div
+        role="status"
+        className="flex min-h-screen flex-col items-center justify-center gap-3 bg-surface p-6 text-muted-foreground"
+      >
+        <Spinner className="size-8 border-[3px]" />
+        <p>Sandali lang...</p>
+      </div>
     );
   }
 
