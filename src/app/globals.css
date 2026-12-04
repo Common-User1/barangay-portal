@@ -184,3 +184,8 @@ select:focus-visible {
     min-height: 2.75rem;
   }
 }
+/* Mas malaki at mas madaling basahin ang mga label ng form */
+label {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
