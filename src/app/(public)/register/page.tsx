@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import {
   FormCard,
   PageContainer,
   PageHeader,
 } from "@/components/layout/page-container";
 import { RegisterForm } from "@/components/auth/register-form";
+
+export const metadata: Metadata = {
+  title: "Gumawa ng account",
+};
 
 export default function RegisterPage() {
   return (

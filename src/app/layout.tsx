@@ -8,7 +8,10 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Barangay Services Portal",
+  title: {
+    default: "Barangay Services Portal",
+    template: "%s | Barangay Portal",
+  },
   description:
     "Mag-request ng barangay clearance, certificate, at iba pang dokumento online.",
 };

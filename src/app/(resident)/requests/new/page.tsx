@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import {
   FormCard,
   PageContainer,
   PageHeader,
 } from "@/components/layout/page-container";
 import { RequestForm } from "@/components/requests/request-form";
+
+export const metadata: Metadata = {
+  title: "Mag-request ng dokumento",
+};
 
 export default function NewRequestPage() {
   return (

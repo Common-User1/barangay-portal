@@ -1,5 +1,10 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { ReviewPanel } from "@/components/admin/review-panel";
+
+export const metadata: Metadata = {
+  title: "Admin: Suriin ang request",
+};
 
 type PageProps = {
   params: Promise<{ id: string }>;
