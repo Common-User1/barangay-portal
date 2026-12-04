@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 
 type PageContainerProps = {
@@ -6,7 +7,7 @@ type PageContainerProps = {
   children: React.ReactNode;
 };
 
-// Iisang balangkas ng mga pampublikong pahina: header, background, at lapad
+// Iisang balangkas ng mga pampublikong pahina: header, background, lapad, at footer
 export function PageContainer({
   size = "default",
   children,
@@ -23,6 +24,7 @@ export function PageContainer({
       >
         {children}
       </main>
+      <SiteFooter />
     </div>
   );
 }
