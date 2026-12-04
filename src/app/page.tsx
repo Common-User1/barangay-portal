@@ -1,18 +1,23 @@
 import Link from "next/link";
+import { ClipboardList, FileText, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { DOCUMENT_TYPES } from "@/constants/document-types";
 
 const HOW_IT_WORKS = [
   {
+    icon: FileText,
     title: "Pumili ng dokumento",
     description: "Piliin kung anong sertipiko o clearance ang kailangan mo.",
   },
   {
+    icon: ClipboardList,
     title: "Punan ang detalye",
     description: "Ilagay ang pangalan, address, at layunin sa maikling form.",
   },
   {
+    icon: Search,
     title: "Hintayin ang update",
     description:
       "Subaybayan ang status ng request mo hanggang handa na itong kunin.",
@@ -57,18 +62,27 @@ export default function Home() {
               Paano ito gumagana
             </h2>
             <ol className="grid gap-6 sm:grid-cols-3">
-              {HOW_IT_WORKS.map((item, index) => (
-                <li
-                  key={item.title}
-                  className="space-y-2 rounded-lg border bg-surface p-6"
-                >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">
-                    {index + 1}
-                  </span>
-                  <h3 className="text-lg font-semibold">{item.title}</h3>
-                  <p className="text-muted-foreground">{item.description}</p>
-                </li>
-              ))}
+              {HOW_IT_WORKS.map((item, index) => {
+                const Icon = item.icon;
+
+                return (
+                  <li
+                    key={item.title}
+                    className="space-y-3 rounded-lg border bg-surface p-6"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="flex size-11 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                        <Icon aria-hidden="true" className="size-5" />
+                      </span>
+                      <span className="text-sm font-medium text-muted-foreground">
+                        Hakbang {index + 1}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-semibold">{item.title}</h3>
+                    <p className="text-muted-foreground">{item.description}</p>
+                  </li>
+                );
+              })}
             </ol>
           </div>
         </section>
@@ -82,13 +96,18 @@ export default function Home() {
               {DOCUMENT_TYPES.map((doc) => (
                 <li
                   key={doc.id}
-                  className="space-y-1 rounded-lg border bg-card p-5 shadow-sm"
+                  className="flex gap-4 rounded-lg border bg-card p-5 shadow-sm"
                 >
-                  <h3 className="text-lg font-semibold">{doc.name}</h3>
-                  <p className="text-muted-foreground">{doc.description}</p>
-                  <p className="text-sm font-medium">
-                    Bayad: {doc.fee === 0 ? "Libre" : `₱${doc.fee}`}
-                  </p>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                    <FileText aria-hidden="true" className="size-5" />
+                  </span>
+                  <div className="space-y-1">
+                    <h3 className="text-lg font-semibold">{doc.name}</h3>
+                    <p className="text-muted-foreground">{doc.description}</p>
+                    <p className="text-sm font-medium">
+                      Bayad: {doc.fee === 0 ? "Libre" : `₱${doc.fee}`}
+                    </p>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -96,9 +115,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t bg-card p-6 text-center text-sm text-muted-foreground">
-        © 2026 Barangay Services Portal. Proyekto para sa portfolio.
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
