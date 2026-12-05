@@ -12,6 +12,11 @@ export async function createRequest(values: RequestFormValues) {
   const supabase = createClient();
   const referenceNo = generateReferenceNo();
 
+  // Kung naka-login ang user, iuugnay ang request sa account niya
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   const { error } = await supabase.from("requests").insert({
     reference_no: referenceNo,
     document_type_id: values.documentTypeId,
@@ -19,6 +24,7 @@ export async function createRequest(values: RequestFormValues) {
     address: values.address,
     contact_number: values.contactNumber,
     purpose: values.purpose,
+    user_id: user?.id ?? null,
   });
 
   if (error) {
