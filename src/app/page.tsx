@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ClipboardList, FileText, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AnnouncementsSection } from "@/components/announcements/announcements-section";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { DOCUMENT_TYPES } from "@/constants/document-types";
@@ -55,6 +56,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <AnnouncementsSection />
 
         <section className="bg-card px-4 py-14 sm:px-6">
           <div className="mx-auto max-w-5xl space-y-8">
