@@ -11,6 +11,7 @@ import { StepIndicator } from "@/components/requests/step-indicator";
 import { DocumentSelectStep } from "@/components/requests/document-select-step";
 import { DetailsStep } from "@/components/requests/details-step";
 import { ReviewStep } from "@/components/requests/review-step";
+import { useAuth } from "@/hooks/use-auth";
 import { createRequest } from "@/services/requests.service";
 import {
   requestSchema,
@@ -23,6 +24,7 @@ const REVIEW_STEP = 2;
 const DONE_STEP = 3;
 
 export function RequestForm() {
+  const { profile } = useAuth();
   const [step, setStep] = useState(0);
   const [referenceNo, setReferenceNo] = useState("");
   const [submitError, setSubmitError] = useState("");
@@ -125,6 +127,17 @@ export function RequestForm() {
               Itago ang reference number na ito para masubaybayan ang request
               mo.
             </p>
+            {profile && (
+              <p className="text-sm text-muted-foreground">
+                Nakatala rin ito sa account mo.{" "}
+                <Link
+                  href="/dashboard"
+                  className="font-medium text-primary underline"
+                >
+                  Tingnan sa Aking mga request
+                </Link>
+              </p>
+            )}
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
               <Button asChild>
                 <Link href="/track">Subaybayan ang request</Link>

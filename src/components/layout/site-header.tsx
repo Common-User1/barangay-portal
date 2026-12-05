@@ -23,9 +23,11 @@ export function SiteHeader() {
   const open = openPath === pathname;
 
   const isStaff = profile?.role === "staff" || profile?.role === "admin";
-  const links = isStaff
-    ? [...NAV_LINKS, { href: "/admin", label: "Admin" }]
-    : NAV_LINKS;
+  const links = [
+    ...NAV_LINKS,
+    ...(profile ? [{ href: "/dashboard", label: "Aking mga request" }] : []),
+    ...(isStaff ? [{ href: "/admin", label: "Admin" }] : []),
+  ];
   const name = profile?.fullName || profile?.email || "";
 
   const isActive = (href: string) =>
@@ -91,7 +93,9 @@ export function SiteHeader() {
 
             {!loading && profile && (
               <>
-                <li className="px-2 text-sm text-muted-foreground">{name}</li>
+                <li className="hidden px-2 text-sm text-muted-foreground xl:block">
+                  {name}
+                </li>
                 <li>
                   <LogoutButton />
                 </li>

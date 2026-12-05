@@ -36,12 +36,13 @@ export function LoginForm() {
       return;
     }
 
-    // Kung hindi makuha ang profile, dadalhin pa rin sa unang pahina
+    // Residente: sa kanyang mga request. Staff at admin: sa admin area.
+    // Kung hindi makuha ang profile, sa unang pahina.
     let destination = "/";
     try {
       const profile = await getCurrentProfile();
-      if (profile && profile.role !== "resident") {
-        destination = "/admin";
+      if (profile) {
+        destination = profile.role === "resident" ? "/dashboard" : "/admin";
       }
     } catch (error) {
       console.error("Profile error:", error);
