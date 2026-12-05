@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Landmark } from "lucide-react";
 import { AuthGuard } from "@/components/layout/auth-guard";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { useAuth } from "@/hooks/use-auth";
+import { cn } from "@/lib/utils";
 import type { UserRole } from "@/services/auth.service";
 
 const ROLE_LABEL: Record<UserRole, string> = {
@@ -12,6 +14,11 @@ const ROLE_LABEL: Record<UserRole, string> = {
   staff: "Staff",
   admin: "Admin",
 };
+
+const ADMIN_LINKS = [
+  { href: "/admin", label: "Mga request" },
+  { href: "/admin/announcements", label: "Mga abiso" },
+];
 
 function AdminHeader() {
   const { profile } = useAuth();
@@ -55,11 +62,49 @@ function AdminHeader() {
   );
 }
 
+function AdminNav() {
+  const pathname = usePathname();
+
+  // Ang "Mga request" ay kasama rin ang pahina ng pagsusuri ng bawat request
+  const isActive = (href: string) =>
+    href === "/admin"
+      ? pathname === "/admin" || pathname.startsWith("/admin/requests")
+      : pathname.startsWith(href);
+
+  return (
+    <nav aria-label="Admin" className="border-b bg-card">
+      <ul className="mx-auto flex max-w-6xl gap-1 px-4 sm:px-6">
+        {ADMIN_LINKS.map((link) => {
+          const active = isActive(link.href);
+
+          return (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex min-h-11 items-center border-b-2 px-3 text-base transition-colors",
+                  active
+                    ? "border-primary font-medium text-primary"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {link.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <AuthGuard allowedRoles={["staff", "admin"]}>
       <div className="min-h-screen bg-surface">
         <AdminHeader />
+        <AdminNav />
         <main
           id="main-content"
           className="mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-6 sm:py-8"
