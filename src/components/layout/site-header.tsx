@@ -6,27 +6,35 @@ import { usePathname } from "next/navigation";
 import { Landmark, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { LanguageToggle } from "@/components/layout/language-toggle";
 import { useAuth } from "@/hooks/use-auth";
+import type { MessageKey } from "@/i18n/messages";
+import { useT } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
 
-const NAV_LINKS = [
-  { href: "/requests/new", label: "Mag-request" },
-  { href: "/track", label: "Subaybayan" },
+type NavLink = { href: string; labelKey: MessageKey };
+
+const NAV_LINKS: NavLink[] = [
+  { href: "/requests/new", labelKey: "nav.request" },
+  { href: "/track", labelKey: "nav.track" },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
   const { profile, loading } = useAuth();
+  const { t } = useT();
 
   // Nakatali ang bukas na menu sa pathname, kaya kusa itong nagsasara kapag lumipat ng pahina
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
 
   const isStaff = profile?.role === "staff" || profile?.role === "admin";
-  const links = [
+  const links: NavLink[] = [
     ...NAV_LINKS,
-    ...(profile ? [{ href: "/dashboard", label: "Aking mga request" }] : []),
-    ...(isStaff ? [{ href: "/admin", label: "Admin" }] : []),
+    ...(profile
+      ? [{ href: "/dashboard", labelKey: "nav.myRequests" } as NavLink]
+      : []),
+    ...(isStaff ? [{ href: "/admin", labelKey: "nav.admin" } as NavLink] : []),
   ];
   const name = profile?.fullName || profile?.email || "";
 
@@ -49,11 +57,11 @@ export function SiteHeader() {
           <span className="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <Landmark aria-hidden="true" className="size-5" />
           </span>
-          Barangay Portal
+          {t("brand.name")}
         </Link>
 
         {/* Menu para sa malalaking screen */}
-        <nav aria-label="Pangunahing menu" className="hidden lg:block">
+        <nav aria-label={t("nav.main")} className="hidden lg:block">
           <ul className="flex items-center gap-2">
             {links.map((link) => {
               const active = isActive(link.href);
@@ -70,22 +78,26 @@ export function SiteHeader() {
                         : "text-foreground hover:bg-muted"
                     )}
                   >
-                    {link.label}
+                    {t(link.labelKey)}
                   </Link>
                 </li>
               );
             })}
 
+            <li>
+              <LanguageToggle />
+            </li>
+
             {!loading && !profile && (
               <>
                 <li>
                   <Button asChild variant="outline">
-                    <Link href="/login">Mag-login</Link>
+                    <Link href="/login">{t("nav.login")}</Link>
                   </Button>
                 </li>
                 <li>
                   <Button asChild>
-                    <Link href="/register">Gumawa ng account</Link>
+                    <Link href="/register">{t("nav.register")}</Link>
                   </Button>
                 </li>
               </>
@@ -111,7 +123,7 @@ export function SiteHeader() {
           className="size-11 px-0 lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
-          aria-label={open ? "Isara ang menu" : "Buksan ang menu"}
+          aria-label={open ? t("nav.closeMenu") : t("nav.openMenu")}
           onClick={() => setOpenPath(open ? null : pathname)}
         >
           {open ? (
@@ -125,7 +137,7 @@ export function SiteHeader() {
       {open && (
         <nav
           id="mobile-menu"
-          aria-label="Pangunahing menu"
+          aria-label={t("nav.main")}
           className="border-t bg-card lg:hidden"
         >
           <ul className="mx-auto max-w-5xl space-y-1 px-4 py-3 sm:px-6">
@@ -145,22 +157,26 @@ export function SiteHeader() {
                         : "text-foreground hover:bg-muted"
                     )}
                   >
-                    {link.label}
+                    {t(link.labelKey)}
                   </Link>
                 </li>
               );
             })}
 
+            <li className="px-3 pt-2">
+              <LanguageToggle />
+            </li>
+
             {!loading && !profile && (
               <li className="grid gap-2 pt-2">
                 <Button asChild variant="outline" className="w-full">
                   <Link href="/login" onClick={closeMenu}>
-                    Mag-login
+                    {t("nav.login")}
                   </Link>
                 </Button>
                 <Button asChild className="w-full">
                   <Link href="/register" onClick={closeMenu}>
-                    Gumawa ng account
+                    {t("nav.register")}
                   </Link>
                 </Button>
               </li>
