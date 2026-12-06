@@ -3,11 +3,14 @@
 import { useEffect, useState } from "react";
 import { Megaphone } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useT } from "@/i18n/use-t";
 import { formatDate } from "@/lib/format";
 import { listPublishedAnnouncements } from "@/services/announcements.service";
 import type { Announcement } from "@/types/announcement";
 
 export function AnnouncementsSection() {
+  const { t, locale } = useT();
+
   // null = naglo-load pa
   const [items, setItems] = useState<Announcement[] | null>(null);
 
@@ -41,12 +44,12 @@ export function AnnouncementsSection() {
           className="flex items-center gap-2 text-2xl font-semibold"
         >
           <Megaphone aria-hidden="true" className="size-6 text-primary" />
-          Mga abiso ng barangay
+          {t("home.announcements.title")}
         </h2>
 
         {items === null ? (
           <div role="status" className="grid gap-4 md:grid-cols-3">
-            <span className="sr-only">Kinukuha ang mga abiso...</span>
+            <span className="sr-only">{t("home.announcements.loading")}</span>
             {Array.from({ length: 3 }).map((_, index) => (
               <div
                 key={index}
@@ -67,7 +70,7 @@ export function AnnouncementsSection() {
               >
                 <h3 className="text-lg font-semibold">{item.title}</h3>
                 <p className="text-sm text-muted-foreground">
-                  {formatDate(item.createdAt)}
+                  {formatDate(item.createdAt, locale)}
                 </p>
                 <p className="whitespace-pre-line break-words">{item.body}</p>
               </li>
