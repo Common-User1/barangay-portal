@@ -49,7 +49,6 @@ export function LoginForm() {
     }
 
     // Buong pag-load ng pahina para siguradong nababasa ang bagong session
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign(destination);
   }
 
