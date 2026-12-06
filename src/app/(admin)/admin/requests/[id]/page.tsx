@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "Admin: Suriin ang request",
 };
 
+// Naka-protekta ng login ang admin, kaya hindi ito susuriin para sa instant navigation
+export const instant = false;
+
 type PageProps = {
   params: Promise<{ id: string }>;
 };
