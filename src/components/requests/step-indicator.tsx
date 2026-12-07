@@ -1,4 +1,7 @@
+"use client";
+
 import { Check } from "lucide-react";
+import { useT } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
 
 type StepIndicatorProps = {
@@ -7,8 +10,10 @@ type StepIndicatorProps = {
 };
 
 export function StepIndicator({ steps, currentStep }: StepIndicatorProps) {
+  const { t } = useT();
+
   return (
-    <nav aria-label="Progreso ng form">
+    <nav aria-label={t("request.progress")}>
       <ol className="flex items-start gap-2">
         {steps.map((label, index) => {
           const isDone = index < currentStep;
@@ -16,7 +21,7 @@ export function StepIndicator({ steps, currentStep }: StepIndicatorProps) {
 
           return (
             <li
-              key={label}
+              key={index}
               className="flex flex-1 flex-col items-center gap-2"
               aria-current={isCurrent ? "step" : undefined}
             >
@@ -46,9 +51,11 @@ export function StepIndicator({ steps, currentStep }: StepIndicatorProps) {
                 )}
               >
                 {label}
-                {isDone && <span className="sr-only"> (tapos na)</span>}
+                {isDone && (
+                  <span className="sr-only"> {t("step.done")}</span>
+                )}
                 {isCurrent && (
-                  <span className="sr-only"> (kasalukuyang hakbang)</span>
+                  <span className="sr-only"> {t("step.current")}</span>
                 )}
               </span>
             </li>

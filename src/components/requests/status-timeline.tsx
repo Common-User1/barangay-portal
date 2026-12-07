@@ -1,11 +1,16 @@
+"use client";
+
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   REQUEST_STATUS,
-  STATUS_CONFIG,
+  STATUS_DESCRIPTION_KEYS,
   STATUS_FLOW,
+  STATUS_LABEL_KEYS,
   type RequestStatus,
 } from "@/constants/status";
+import { useT } from "@/i18n/use-t";
+import { formatDateTime } from "@/lib/format";
 import type { TrackedHistoryEntry } from "@/types/request";
 
 type StatusTimelineProps = {
@@ -13,14 +18,9 @@ type StatusTimelineProps = {
   history: TrackedHistoryEntry[];
 };
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleString("fil-PH", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
-
 export function StatusTimeline({ status, history }: StatusTimelineProps) {
+  const { t, locale } = useT();
+
   // Kapag rejected, hihinto ang timeline sa "Hindi naaprubahan"
   // Isama lang ang "Sinusuri" kung dumaan talaga rito ang request
   const wasReviewed = history.some(
@@ -39,9 +39,8 @@ export function StatusTimeline({ status, history }: StatusTimelineProps) {
   const currentIndex = steps.indexOf(status);
 
   return (
-    <ol aria-label="Timeline ng request">
+    <ol aria-label={t("timeline.aria")}>
       {steps.map((step, index) => {
-        const config = STATUS_CONFIG[step];
         const entry = [...history].reverse().find((h) => h.status === step);
         const isDone = index < currentIndex;
         const isCurrent = index === currentIndex;
@@ -73,7 +72,7 @@ export function StatusTimeline({ status, history }: StatusTimelineProps) {
                   "border-primary bg-primary text-primary-foreground",
                 isCurrent &&
                   isRejected &&
-                  "border-destructive bg-destructive text-white",
+                  "border-destructive bg-destructive text-background",
                 !isDone &&
                   !isCurrent &&
                   "border-input bg-card text-muted-foreground"
@@ -97,18 +96,20 @@ export function StatusTimeline({ status, history }: StatusTimelineProps) {
                     : "text-muted-foreground"
                 )}
               >
-                {config.label}
-                {isDone && <span className="sr-only"> (tapos na)</span>}
-                {isCurrent && <span className="sr-only"> (kasalukuyan)</span>}
+                {t(STATUS_LABEL_KEYS[step])}
+                {isDone && <span className="sr-only"> {t("step.done")}</span>}
+                {isCurrent && (
+                  <span className="sr-only"> {t("step.current")}</span>
+                )}
               </p>
               {(isDone || isCurrent) && (
                 <p className="text-sm text-muted-foreground">
-                  {config.description}
+                  {t(STATUS_DESCRIPTION_KEYS[step])}
                 </p>
               )}
               {entry && (
                 <p className="text-sm text-muted-foreground">
-                  {formatDate(entry.createdAt)}
+                  {formatDateTime(entry.createdAt, locale)}
                 </p>
               )}
               {entry?.comment && (

@@ -1,5 +1,12 @@
+"use client";
+
 import { cn } from "@/lib/utils";
-import { STATUS_CONFIG, type RequestStatus } from "@/constants/status";
+import {
+  STATUS_CONFIG,
+  STATUS_LABEL_KEYS,
+  type RequestStatus,
+} from "@/constants/status";
+import { useT } from "@/i18n/use-t";
 
 type StatusBadgeProps = {
   status: RequestStatus;
@@ -7,6 +14,7 @@ type StatusBadgeProps = {
 };
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
+  const { t } = useT();
   const config = STATUS_CONFIG[status];
 
   return (
@@ -18,7 +26,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
       )}
     >
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-      {config.label}
+      {t(STATUS_LABEL_KEYS[status])}
     </span>
   );
 }
