@@ -7,16 +7,13 @@ import {
 import { RequestForm } from "@/components/requests/request-form";
 
 export const metadata: Metadata = {
-  title: "Mag-request ng dokumento",
+  title: "Request a document",
 };
 
 export default function NewRequestPage() {
   return (
     <PageContainer>
-      <PageHeader
-        title="Mag-request ng dokumento"
-        description="Sundan lang ang mga hakbang. Hindi mo na kailangang pumunta sa barangay hall para mag-request."
-      />
+      <PageHeader titleKey="request.title" descriptionKey="request.subtitle" />
       <FormCard>
         <RequestForm />
       </FormCard>

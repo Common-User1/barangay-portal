@@ -6,16 +6,13 @@ import {
 import { MyRequests } from "@/components/requests/my-requests";
 
 export const metadata: Metadata = {
-  title: "Aking mga request",
+  title: "My requests",
 };
 
 export default function DashboardPage() {
   return (
     <PageContainer>
-      <PageHeader
-        title="Aking mga request"
-        description="Lahat ng request na ginawa mo habang naka-login. Pindutin ang isang request para makita ang timeline nito."
-      />
+      <PageHeader titleKey="myreq.title" descriptionKey="myreq.subtitle" />
       <MyRequests />
     </PageContainer>
   );

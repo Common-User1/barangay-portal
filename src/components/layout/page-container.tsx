@@ -1,6 +1,10 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import type { MessageKey } from "@/i18n/messages";
+import { useT } from "@/i18n/use-t";
 
 type PageContainerProps = {
   size?: "narrow" | "default";
@@ -30,17 +34,29 @@ export function PageContainer({
 }
 
 type PageHeaderProps = {
-  title: string;
+  // Susi ng salin (mas mainam), o ordinaryong teksto
+  titleKey?: MessageKey;
+  descriptionKey?: MessageKey;
+  title?: string;
   description?: string;
 };
 
-export function PageHeader({ title, description }: PageHeaderProps) {
+export function PageHeader({
+  titleKey,
+  descriptionKey,
+  title,
+  description,
+}: PageHeaderProps) {
+  const { t } = useT();
+  const heading = titleKey ? t(titleKey) : title;
+  const text = descriptionKey ? t(descriptionKey) : description;
+
   return (
     <header className="space-y-2">
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-        {title}
+        {heading}
       </h1>
-      {description && <p className="text-muted-foreground">{description}</p>}
+      {text && <p className="text-muted-foreground">{text}</p>}
     </header>
   );
 }

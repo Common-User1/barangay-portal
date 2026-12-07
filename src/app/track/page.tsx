@@ -6,16 +6,13 @@ import {
 import { TrackForm } from "@/components/requests/track-form";
 
 export const metadata: Metadata = {
-  title: "Subaybayan ang request",
+  title: "Track your request",
 };
 
 export default function TrackPage() {
   return (
     <PageContainer>
-      <PageHeader
-        title="Subaybayan ang request"
-        description="Ilagay ang reference number na nakuha mo pagkatapos mag-request para makita ang status."
-      />
+      <PageHeader titleKey="track.title" descriptionKey="track.subtitle" />
       <TrackForm />
     </PageContainer>
   );
