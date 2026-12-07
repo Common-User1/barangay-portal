@@ -2,6 +2,7 @@
 
 import type { UseFormReturn } from "react-hook-form";
 import { DOCUMENT_TYPES } from "@/constants/document-types";
+import { useT } from "@/i18n/use-t";
 import { formatFee } from "@/lib/format";
 import type { RequestFormValues } from "@/lib/validations/request";
 
@@ -10,24 +11,28 @@ type Props = {
 };
 
 export function ReviewStep({ form }: Props) {
+  const { t } = useT();
   const values = form.getValues();
   const document = DOCUMENT_TYPES.find((d) => d.id === values.documentTypeId);
 
   const rows = [
-    { label: "Dokumento", value: document?.name },
-    { label: "Bayad", value: document ? formatFee(document.fee) : "" },
-    { label: "Pangalan", value: values.fullName },
-    { label: "Address", value: values.address },
-    { label: "Mobile number", value: values.contactNumber },
-    { label: "Layunin", value: values.purpose },
+    { label: t("review.document"), value: document?.name },
+    {
+      label: t("review.fee"),
+      value: document ? formatFee(document.fee, t("common.free")) : "",
+    },
+    { label: t("review.name"), value: values.fullName },
+    { label: t("review.address"), value: values.address },
+    { label: t("review.mobile"), value: values.contactNumber },
+    { label: t("review.purpose"), value: values.purpose },
   ];
 
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-semibold">Suriin ang iyong request</h2>
+        <h2 className="text-xl font-semibold">{t("request.review.heading")}</h2>
         <p className="text-sm text-muted-foreground">
-          Tingnan kung tama ang lahat bago isumite.
+          {t("request.review.hint")}
         </p>
       </div>
 

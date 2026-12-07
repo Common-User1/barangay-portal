@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError } from "@/components/ui/field-error";
 import { RequiredMark } from "@/components/ui/required-mark";
+import { useT } from "@/i18n/use-t";
 import { fieldAria } from "@/lib/form-aria";
 import type { RequestFormValues } from "@/lib/validations/request";
 
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export function DetailsStep({ form }: Props) {
+  const { t } = useT();
   const {
     register,
     formState: { errors },
@@ -22,15 +24,17 @@ export function DetailsStep({ form }: Props) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold">Ilagay ang iyong detalye</h2>
+        <h2 className="text-xl font-semibold">
+          {t("request.details.heading")}
+        </h2>
         <p className="text-sm text-muted-foreground">
-          Siguraduhing tama ang impormasyon. Ang may * ay kailangang sagutan.
+          {t("request.details.hint")}
         </p>
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="fullName">
-          Buong pangalan
+          {t("field.fullName")}
           <RequiredMark />
         </Label>
         <Input
@@ -46,7 +50,7 @@ export function DetailsStep({ form }: Props) {
 
       <div className="space-y-2">
         <Label htmlFor="address">
-          Address
+          {t("field.address")}
           <RequiredMark />
         </Label>
         <Input
@@ -62,7 +66,7 @@ export function DetailsStep({ form }: Props) {
 
       <div className="space-y-2">
         <Label htmlFor="contactNumber">
-          Mobile number
+          {t("field.mobile")}
           <RequiredMark />
         </Label>
         <Input
@@ -75,7 +79,7 @@ export function DetailsStep({ form }: Props) {
           {...register("contactNumber")}
         />
         <p id="contactNumber-hint" className="text-sm text-muted-foreground">
-          11 digits, nagsisimula sa 09.
+          {t("field.mobileHint")}
         </p>
         <FieldError
           id="contactNumber-error"
@@ -85,13 +89,13 @@ export function DetailsStep({ form }: Props) {
 
       <div className="space-y-2">
         <Label htmlFor="purpose">
-          Para saan ang dokumento?
+          {t("field.purpose")}
           <RequiredMark />
         </Label>
         <Textarea
           id="purpose"
           className="text-base"
-          placeholder="Halimbawa: Para sa aplikasyon sa trabaho"
+          placeholder={t("field.purposePlaceholder")}
           rows={3}
           {...fieldAria("purpose", !!errors.purpose)}
           {...register("purpose")}
