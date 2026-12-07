@@ -8,6 +8,7 @@ function generateReferenceNo() {
   return `BRG-${Date.now().toString().slice(-6)}-${random}`;
 }
 
+// Ang mga mensahe ng error ay mga susi ng salin ("error.*"), isinasalin sa screen
 export async function createRequest(values: RequestFormValues) {
   const supabase = createClient();
   const referenceNo = generateReferenceNo();
@@ -29,7 +30,7 @@ export async function createRequest(values: RequestFormValues) {
 
   if (error) {
     console.error("Supabase error:", error.message);
-    throw new Error("Hindi naisumite ang request. Subukan ulit mamaya.");
+    throw new Error("error.submitFailed");
   }
 
   return { referenceNo };
@@ -58,7 +59,7 @@ export async function getRequestByReference(
 
   if (error) {
     console.error("Supabase error:", error.message);
-    throw new Error("Hindi makuha ang status ngayon. Subukan ulit mamaya.");
+    throw new Error("error.statusFetch");
   }
 
   if (!data) return null;

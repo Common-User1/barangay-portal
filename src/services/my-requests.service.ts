@@ -27,7 +27,7 @@ export async function listMyRequests(): Promise<MyRequestSummary[]> {
 
   if (error) {
     console.error("Supabase error:", error.message);
-    throw new Error("Hindi makuha ang mga request mo. Subukan ulit mamaya.");
+    throw new Error("error.myRequests");
   }
 
   const rows = (data ?? []) as unknown as Row[];
