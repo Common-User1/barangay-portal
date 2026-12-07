@@ -7,13 +7,16 @@ import { Label } from "@/components/ui/label";
 import { FieldError } from "@/components/ui/field-error";
 import { StatusBadge } from "@/components/requests/status-badge";
 import { StatusTimeline } from "@/components/requests/status-timeline";
+import { useT } from "@/i18n/use-t";
 import { fieldAria } from "@/lib/form-aria";
 import { getRequestByReference } from "@/services/requests.service";
 import type { TrackedRequest } from "@/types/request";
 
 export function TrackForm() {
+  const { t } = useT();
   const [referenceNo, setReferenceNo] = useState("");
   const [result, setResult] = useState<TrackedRequest | null>(null);
+  // Susi ng salin o mensahe; isinasalin ng FieldError
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -25,7 +28,7 @@ export function TrackForm() {
     setError("");
 
     if (!value) {
-      setError("Ilagay ang reference number mo.");
+      setError("track.error.empty");
       return;
     }
 
@@ -35,14 +38,10 @@ export function TrackForm() {
       if (data) {
         setResult(data);
       } else {
-        setError(
-          "Walang nahanap na request sa reference number na iyan. Tingnan kung tama ang pagkakasulat, halimbawa BRG-123456-AB12."
-        );
+        setError("track.error.notFound");
       }
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "May nangyaring problema."
-      );
+      setError(err instanceof Error ? err.message : "error.generic");
     } finally {
       setLoading(false);
     }
@@ -51,7 +50,7 @@ export function TrackForm() {
   return (
     <div className="space-y-8">
       <form onSubmit={handleSubmit} className="space-y-3" noValidate>
-        <Label htmlFor="referenceNo">Reference number</Label>
+        <Label htmlFor="referenceNo">{t("track.label")}</Label>
         <div className="flex flex-col gap-3 sm:flex-row">
           <Input
             id="referenceNo"
@@ -63,12 +62,11 @@ export function TrackForm() {
             {...fieldAria("referenceNo", !!error, true)}
           />
           <Button type="submit" size="lg" disabled={loading}>
-            {loading ? "Hinahanap..." : "Hanapin"}
+            {loading ? t("track.searching") : t("track.search")}
           </Button>
         </div>
         <p id="referenceNo-hint" className="text-sm text-muted-foreground">
-          Makikita ang reference number sa screen pagkatapos mong isumite ang
-          request.
+          {t("track.hint")}
         </p>
         <FieldError id="referenceNo-error" message={error} />
       </form>
@@ -80,7 +78,7 @@ export function TrackForm() {
               <div>
                 <h2 className="text-xl font-semibold">{result.documentName}</h2>
                 <p className="text-sm text-muted-foreground">
-                  Reference number: {result.referenceNo}
+                  {t("common.referenceLine", { ref: result.referenceNo })}
                 </p>
               </div>
               <StatusBadge status={result.status} />

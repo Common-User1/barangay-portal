@@ -11,6 +11,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { StatusBadge } from "@/components/requests/status-badge";
 import { StatusTimeline } from "@/components/requests/status-timeline";
 import { useAuth } from "@/hooks/use-auth";
+import { useT } from "@/i18n/use-t";
 import { formatDate } from "@/lib/format";
 import { listMyRequests } from "@/services/my-requests.service";
 import { getRequestByReference } from "@/services/requests.service";
@@ -18,6 +19,7 @@ import type { MyRequestSummary } from "@/types/my-request";
 import type { TrackedRequest } from "@/types/request";
 
 function MyRequestCard({ request }: { request: MyRequestSummary }) {
+  const { t, tMessage, locale } = useT();
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState<TrackedRequest | null>(null);
   const [loading, setLoading] = useState(false);
@@ -38,12 +40,10 @@ function MyRequestCard({ request }: { request: MyRequestSummary }) {
         if (data) {
           setDetail(data);
         } else {
-          setError("Hindi makuha ang timeline ng request na ito.");
+          setError("myreq.timelineError");
         }
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "May nangyaring problema."
-        );
+        setError(err instanceof Error ? err.message : "error.generic");
       } finally {
         setLoading(false);
       }
@@ -57,10 +57,12 @@ function MyRequestCard({ request }: { request: MyRequestSummary }) {
           <div className="space-y-1">
             <h2 className="text-lg font-semibold">{request.documentName}</h2>
             <p className="text-sm text-muted-foreground">
-              Reference number: {request.referenceNo}
+              {t("common.referenceLine", { ref: request.referenceNo })}
             </p>
             <p className="text-sm text-muted-foreground">
-              Isinumite noong {formatDate(request.createdAt)}
+              {t("myreq.submittedOn", {
+                date: formatDate(request.createdAt, locale),
+              })}
             </p>
           </div>
           <StatusBadge status={request.status} />
@@ -73,7 +75,7 @@ function MyRequestCard({ request }: { request: MyRequestSummary }) {
           aria-controls={panelId}
           onClick={toggle}
         >
-          {open ? "Itago ang timeline" : "Tingnan ang timeline"}
+          {open ? t("myreq.hide") : t("myreq.show")}
           {open ? (
             <ChevronUp aria-hidden="true" className="size-4" />
           ) : (
@@ -90,10 +92,10 @@ function MyRequestCard({ request }: { request: MyRequestSummary }) {
               className="flex items-center gap-2 text-muted-foreground"
             >
               <Spinner />
-              Kinukuha ang timeline...
+              {t("myreq.timelineLoading")}
             </div>
           )}
-          {error && <Notice variant="error">{error}</Notice>}
+          {error && <Notice variant="error">{tMessage(error)}</Notice>}
           {detail && (
             <StatusTimeline status={detail.status} history={detail.history} />
           )}
@@ -104,9 +106,11 @@ function MyRequestCard({ request }: { request: MyRequestSummary }) {
 }
 
 function ListSkeleton() {
+  const { t } = useT();
+
   return (
     <div role="status" className="space-y-4">
-      <span className="sr-only">Kinukuha ang mga request mo...</span>
+      <span className="sr-only">{t("myreq.loading")}</span>
       {Array.from({ length: 3 }).map((_, index) => (
         <div
           key={index}
@@ -127,6 +131,7 @@ function ListSkeleton() {
 }
 
 export function MyRequests() {
+  const { t, tMessage } = useT();
   const { profile, loading: authLoading } = useAuth();
   const userId = profile?.id;
 
@@ -144,9 +149,7 @@ export function MyRequests() {
         if (active) setRequests(data);
       } catch (err) {
         if (active) {
-          setError(
-            err instanceof Error ? err.message : "May nangyaring problema."
-          );
+          setError(err instanceof Error ? err.message : "error.generic");
         }
       } finally {
         if (active) setDataLoading(false);
@@ -168,15 +171,15 @@ export function MyRequests() {
     return (
       <EmptyState
         icon={ClipboardList}
-        title="Mag-login para makita ang mga request mo"
-        description="Ang mga request na gagawin mo habang naka-login ay maitatala rito, kasama ang status ng bawat isa."
+        title={t("myreq.login.title")}
+        description={t("myreq.login.body")}
         action={
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button asChild>
-              <Link href="/login">Mag-login</Link>
+              <Link href="/login">{t("nav.login")}</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/register">Gumawa ng account</Link>
+              <Link href="/register">{t("nav.register")}</Link>
             </Button>
           </div>
         }
@@ -191,13 +194,13 @@ export function MyRequests() {
   if (error) {
     return (
       <div className="space-y-3">
-        <Notice variant="error">{error}</Notice>
+        <Notice variant="error">{tMessage(error)}</Notice>
         <Button
           type="button"
           variant="outline"
           onClick={() => window.location.reload()}
         >
-          Subukan ulit
+          {t("common.retry")}
         </Button>
       </div>
     );
@@ -207,11 +210,11 @@ export function MyRequests() {
     return (
       <EmptyState
         icon={Inbox}
-        title="Wala ka pang request"
-        description="Kapag nag-request ka habang naka-login, lalabas dito ang lahat ng request mo at ang status nila. Hindi lalabas dito ang mga request na ginawa mo bago ka nag-login."
+        title={t("myreq.empty.title")}
+        description={t("myreq.empty.body")}
         action={
           <Button asChild>
-            <Link href="/requests/new">Mag-request ng dokumento</Link>
+            <Link href="/requests/new">{t("common.requestDocument")}</Link>
           </Button>
         }
       />
