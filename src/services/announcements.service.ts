@@ -22,6 +22,8 @@ function toAnnouncement(row: Row): Announcement {
   };
 }
 
+// Ang mga mensahe ng error ay mga susi ng salin ("error.announcements.*")
+
 // Para sa publiko: nailathala lang, kahit staff ang nakabukas
 export async function listPublishedAnnouncements(
   limit = 3
@@ -37,7 +39,7 @@ export async function listPublishedAnnouncements(
 
   if (error) {
     console.error("Supabase error:", error.message);
-    throw new Error("Hindi makuha ang mga abiso.");
+    throw new Error("error.announcements.load");
   }
 
   return ((data ?? []) as Row[]).map(toAnnouncement);
@@ -54,7 +56,7 @@ export async function listAllAnnouncements(): Promise<Announcement[]> {
 
   if (error) {
     console.error("Supabase error:", error.message);
-    throw new Error("Hindi makuha ang listahan ng mga abiso. Subukan ulit.");
+    throw new Error("error.announcements.list");
   }
 
   return ((data ?? []) as Row[]).map(toAnnouncement);
@@ -71,7 +73,7 @@ export async function createAnnouncement(values: AnnouncementFormValues) {
 
   if (error) {
     console.error("Supabase error:", error.message);
-    throw new Error("Hindi na-post ang abiso. Subukan ulit.");
+    throw new Error("error.announcements.create");
   }
 }
 
@@ -92,7 +94,7 @@ export async function updateAnnouncement(
 
   if (error) {
     console.error("Supabase error:", error.message);
-    throw new Error("Hindi na-save ang mga pagbabago. Subukan ulit.");
+    throw new Error("error.announcements.update");
   }
 }
 
@@ -109,7 +111,7 @@ export async function setAnnouncementPublished(
 
   if (error) {
     console.error("Supabase error:", error.message);
-    throw new Error("Hindi napalitan ang katayuan ng abiso. Subukan ulit.");
+    throw new Error("error.announcements.toggle");
   }
 }
 
@@ -120,6 +122,6 @@ export async function deleteAnnouncement(id: string) {
 
   if (error) {
     console.error("Supabase error:", error.message);
-    throw new Error("Hindi nabura ang abiso. Subukan ulit.");
+    throw new Error("error.announcements.delete");
   }
 }

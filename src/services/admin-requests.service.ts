@@ -31,6 +31,7 @@ type HistoryRow = {
   created_at: string;
 };
 
+// Ang mga mensahe ng error ay mga susi ng salin ("error.*"), isinasalin sa screen
 export async function listRequests(): Promise<AdminRequestSummary[]> {
   const supabase = createClient();
 
@@ -41,7 +42,7 @@ export async function listRequests(): Promise<AdminRequestSummary[]> {
 
   if (error) {
     console.error("Supabase error:", error.message);
-    throw new Error("Hindi makuha ang listahan ng request. Subukan ulit.");
+    throw new Error("error.listRequests");
   }
 
   const rows = (data ?? []) as unknown as SummaryRow[];
@@ -71,7 +72,7 @@ export async function getRequestDetail(
 
   if (error) {
     console.error("Supabase error:", error.message);
-    throw new Error("Hindi makuha ang detalye ng request. Subukan ulit.");
+    throw new Error("error.requestDetail");
   }
 
   if (!data) return null;
@@ -86,7 +87,7 @@ export async function getRequestDetail(
 
   if (historyError) {
     console.error("Supabase error:", historyError.message);
-    throw new Error("Hindi makuha ang kasaysayan ng request. Subukan ulit.");
+    throw new Error("error.requestHistory");
   }
 
   const history = (historyData ?? []) as HistoryRow[];
@@ -127,8 +128,8 @@ export async function updateRequestStatus(
   if (error) {
     console.error("Supabase error:", error.message);
     if (error.code === "42501") {
-      throw new Error("Walang pahintulot ang account mo para sa aksyong ito.");
+      throw new Error("error.noPermission");
     }
-    throw new Error("Hindi na-update ang status. Subukan ulit.");
+    throw new Error("error.updateStatus");
   }
 }

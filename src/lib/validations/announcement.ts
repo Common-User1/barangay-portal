@@ -1,16 +1,17 @@
 import { z } from "zod";
 
+// Ang mga mensahe ay mga susi ng salin; isinasalin ito ng FieldError ayon sa napiling wika
 export const announcementSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(3, "Pakilagay ang pamagat (hindi bababa sa 3 titik).")
-    .max(100, "Hanggang 100 titik lang ang pamagat."),
+    .min(3, "validation.ann.title.min")
+    .max(100, "validation.ann.title.max"),
   body: z
     .string()
     .trim()
-    .min(5, "Pakilagay ang nilalaman ng abiso.")
-    .max(500, "Hanggang 500 titik lang ang abiso."),
+    .min(5, "validation.ann.body.min")
+    .max(500, "validation.ann.body.max"),
   isPublished: z.boolean(),
 });
 

@@ -9,21 +9,21 @@ export type Profile = {
   role: UserRole;
 };
 
-// Isinasalin ang mga error ng Supabase sa wikang madaling intindihin
+// Isinasalin ang mga error ng Supabase sa susi ng salin ("auth.error.*")
 function translateAuthError(message: string) {
   if (message.includes("Invalid login credentials")) {
-    return "Mali ang email o password.";
+    return "auth.error.invalid";
   }
   if (message.includes("already registered")) {
-    return "May account na gamit ang email na ito. Subukang mag-login.";
+    return "auth.error.exists";
   }
   if (message.includes("Email not confirmed")) {
-    return "Hindi pa na-confirm ang email mo. Tingnan ang inbox mo.";
+    return "auth.error.unconfirmed";
   }
   if (message.includes("Password should be")) {
-    return "Masyadong mahina ang password. Gumamit ng hindi bababa sa 8 karakter.";
+    return "auth.error.weak";
   }
-  return "May nangyaring problema. Subukan ulit mamaya.";
+  return "error.generic";
 }
 
 export async function signUp(input: {
