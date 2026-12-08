@@ -11,11 +11,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { StatusBadge } from "@/components/requests/status-badge";
 import { StatusTimeline } from "@/components/requests/status-timeline";
-import { STATUS_CONFIG } from "@/constants/status";
+import { STATUS_LABEL_KEYS } from "@/constants/status";
 import {
   STATUS_ACTIONS,
   type StatusAction,
 } from "@/constants/status-actions";
+import { useT } from "@/i18n/use-t";
 import { formatDateTime, formatFee } from "@/lib/format";
 import {
   getRequestDetail,
@@ -28,21 +29,25 @@ type ReviewPanelProps = {
 };
 
 function BackLink() {
+  const { t } = useT();
+
   return (
     <Link
       href="/admin"
       className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
     >
       <ChevronLeft aria-hidden="true" className="size-4" />
-      Bumalik sa listahan
+      {t("review.back")}
     </Link>
   );
 }
 
 function ReviewSkeleton() {
+  const { t } = useT();
+
   return (
     <div role="status" className="space-y-6">
-      <span className="sr-only">Kinukuha ang request...</span>
+      <span className="sr-only">{t("review.loading")}</span>
       <Skeleton className="h-4 w-36" />
       <div className="flex items-start justify-between gap-3">
         <Skeleton className="h-8 w-64" />
@@ -70,6 +75,7 @@ function ReviewSkeleton() {
 }
 
 export function ReviewPanel({ requestId }: ReviewPanelProps) {
+  const { t, tMessage, locale } = useT();
   const [detail, setDetail] = useState<AdminRequestDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -91,9 +97,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
       })
       .catch((err) => {
         if (!active) return;
-        setLoadError(
-          err instanceof Error ? err.message : "May nangyaring problema."
-        );
+        setLoadError(err instanceof Error ? err.message : "error.generic");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -106,9 +110,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
 
   async function handleAction(action: StatusAction) {
     if (action.requiresComment && !comment.trim()) {
-      setActionError(
-        "Maglagay ng dahilan sa komento para maintindihan ng residente."
-      );
+      setActionError("review.comment.required");
       return;
     }
 
@@ -119,12 +121,12 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
     try {
       await updateRequestStatus(requestId, action.to, comment);
       setComment("");
-      setSuccess(`Na-update ang status: ${STATUS_CONFIG[action.to].label}.`);
+      setSuccess(
+        t("review.updated", { status: t(STATUS_LABEL_KEYS[action.to]) })
+      );
       setReloadKey((key) => key + 1); // i-refresh ang detalye at timeline
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : "May nangyaring problema."
-      );
+      setActionError(err instanceof Error ? err.message : "error.generic");
     } finally {
       setSaving(false);
     }
@@ -137,9 +139,9 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
   if (loadError) {
     return (
       <div className="space-y-3">
-        <Notice variant="error">{loadError}</Notice>
+        <Notice variant="error">{tMessage(loadError)}</Notice>
         <Button asChild variant="outline">
-          <Link href="/admin">Bumalik sa listahan</Link>
+          <Link href="/admin">{t("review.back")}</Link>
         </Button>
       </div>
     );
@@ -149,11 +151,11 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
     return (
       <EmptyState
         icon={Search}
-        title="Walang nahanap na request"
-        description="Maaaring nabura na ito o mali ang link. Bumalik sa listahan para makita ang mga kasalukuyang request."
+        title={t("review.notFound.title")}
+        description={t("review.notFound.body")}
         action={
           <Button asChild variant="outline">
-            <Link href="/admin">Bumalik sa listahan</Link>
+            <Link href="/admin">{t("review.back")}</Link>
           </Button>
         }
       />
@@ -163,14 +165,27 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
   const actions = STATUS_ACTIONS[detail.status];
 
   const rows = [
-    { label: "Reference number", value: detail.referenceNo },
-    { label: "Pangalan", value: detail.fullName },
-    { label: "Address", value: detail.address },
-    { label: "Mobile number", value: detail.contactNumber, isPhone: true },
-    { label: "Layunin", value: detail.purpose },
-    { label: "Bayad", value: formatFee(detail.fee) },
-    { label: "Kailangang dokumento", value: detail.requirements.join(", ") },
-    { label: "Isinumite", value: formatDateTime(detail.createdAt) },
+    { label: t("review.row.reference"), value: detail.referenceNo },
+    { label: t("review.row.name"), value: detail.fullName },
+    { label: t("review.row.address"), value: detail.address },
+    {
+      label: t("review.row.mobile"),
+      value: detail.contactNumber,
+      isPhone: true,
+    },
+    { label: t("review.row.purpose"), value: detail.purpose },
+    {
+      label: t("review.row.fee"),
+      value: formatFee(detail.fee, t("common.free")),
+    },
+    {
+      label: t("review.row.requirements"),
+      value: detail.requirements.join(", "),
+    },
+    {
+      label: t("review.row.submitted"),
+      value: formatDateTime(detail.createdAt, locale),
+    },
   ];
 
   return (
@@ -181,7 +196,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
         <div className="space-y-1">
           <h1 className="text-2xl font-bold">{detail.documentName}</h1>
           <p className="text-sm text-muted-foreground">
-            Reference number: {detail.referenceNo}
+            {t("common.referenceLine", { ref: detail.referenceNo })}
           </p>
         </div>
         <StatusBadge status={detail.status} />
@@ -191,7 +206,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
         <section className="space-y-6 lg:col-span-3">
           <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
             <h2 className="border-b bg-surface px-5 py-3 text-lg font-semibold">
-              Detalye ng request
+              {t("review.details")}
             </h2>
             <dl className="divide-y">
               {rows.map((row) => (
@@ -220,29 +235,29 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
           </div>
 
           <div className="space-y-4 rounded-lg border bg-card p-5 shadow-sm">
-            <h2 className="text-lg font-semibold">I-update ang status</h2>
+            <h2 className="text-lg font-semibold">
+              {t("review.update.title")}
+            </h2>
 
             {actions.length === 0 ? (
-              <p className="text-muted-foreground">
-                Tapos na ang request na ito. Wala nang susunod na hakbang.
-              </p>
+              <p className="text-muted-foreground">{t("review.done")}</p>
             ) : (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="comment">
-                    Komento para sa residente (kailangan kapag hindi aprubado)
-                  </Label>
+                  <Label htmlFor="comment">{t("review.comment.label")}</Label>
                   <Textarea
                     id="comment"
                     className="text-base"
                     rows={3}
-                    placeholder="Halimbawa: Kulang ang valid ID. Pakidala ang kopya."
+                    placeholder={t("review.comment.placeholder")}
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                   />
                 </div>
 
-                {actionError && <Notice variant="error">{actionError}</Notice>}
+                {actionError && (
+                  <Notice variant="error">{tMessage(actionError)}</Notice>
+                )}
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                   {actions.map((action) => (
@@ -255,7 +270,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
                       disabled={saving}
                       onClick={() => handleAction(action)}
                     >
-                      {saving ? "Sine-save..." : action.label}
+                      {saving ? t("review.saving") : t(action.labelKey)}
                     </Button>
                   ))}
                 </div>
@@ -267,7 +282,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
         </section>
 
         <section className="space-y-4 self-start rounded-lg border bg-card p-5 shadow-sm lg:sticky lg:top-24 lg:col-span-2">
-          <h2 className="text-lg font-semibold">Timeline</h2>
+          <h2 className="text-lg font-semibold">{t("review.timeline")}</h2>
           <StatusTimeline status={detail.status} history={detail.history} />
         </section>
       </div>

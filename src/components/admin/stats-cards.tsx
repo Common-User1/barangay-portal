@@ -1,3 +1,5 @@
+"use client";
+
 import {
   CircleCheck,
   CircleX,
@@ -7,6 +9,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { REQUEST_STATUS } from "@/constants/status";
+import type { MessageKey } from "@/i18n/messages";
+import { useT } from "@/i18n/use-t";
 import type { AdminRequestSummary } from "@/types/admin";
 
 type StatsCardsProps = {
@@ -14,40 +18,42 @@ type StatsCardsProps = {
 };
 
 type Stat = {
-  label: string;
+  labelKey: MessageKey;
   value: number;
   icon: LucideIcon;
   tone: string;
 };
 
 export function StatsCards({ requests }: StatsCardsProps) {
+  const { t } = useT();
+
   const count = (...statuses: string[]) =>
     requests.filter((r) => statuses.includes(r.status)).length;
 
   const stats: Stat[] = [
     {
-      label: "Kabuuang request",
+      labelKey: "stats.total",
       value: requests.length,
       icon: ClipboardList,
       tone: "bg-primary-soft text-primary",
     },
     {
-      label: "Naghihintay",
+      labelKey: "stats.waiting",
       value: count(REQUEST_STATUS.SUBMITTED, REQUEST_STATUS.UNDER_REVIEW),
       icon: Clock,
-      tone: "bg-amber-100 text-amber-800",
+      tone: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
     },
     {
-      label: "Aprubado",
+      labelKey: "stats.approved",
       value: count(REQUEST_STATUS.APPROVED, REQUEST_STATUS.READY_FOR_PICKUP),
       icon: CircleCheck,
-      tone: "bg-green-100 text-green-800",
+      tone: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
     },
     {
-      label: "Hindi naaprubahan",
+      labelKey: "stats.rejected",
       value: count(REQUEST_STATUS.REJECTED),
       icon: CircleX,
-      tone: "bg-red-100 text-red-800",
+      tone: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
     },
   ];
 
@@ -58,11 +64,13 @@ export function StatsCards({ requests }: StatsCardsProps) {
 
         return (
           <li
-            key={stat.label}
+            key={stat.labelKey}
             className="flex items-center justify-between gap-4 rounded-lg border bg-card p-5 shadow-sm"
           >
             <div>
-              <p className="text-sm text-muted-foreground">{stat.label}</p>
+              <p className="text-sm text-muted-foreground">
+                {t(stat.labelKey)}
+              </p>
               <p className="mt-1 text-3xl font-bold">{stat.value}</p>
             </div>
             <span

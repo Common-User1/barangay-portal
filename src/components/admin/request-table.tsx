@@ -8,7 +8,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StatusBadge } from "@/components/requests/status-badge";
-import { STATUS_CONFIG, type RequestStatus } from "@/constants/status";
+import { STATUS_LABEL_KEYS, type RequestStatus } from "@/constants/status";
+import { useT } from "@/i18n/use-t";
 import { formatDate } from "@/lib/format";
 import type { AdminRequestSummary } from "@/types/admin";
 
@@ -16,9 +17,10 @@ type RequestTableProps = {
   requests: AdminRequestSummary[];
 };
 
-const STATUSES = Object.keys(STATUS_CONFIG) as RequestStatus[];
+const STATUSES = Object.keys(STATUS_LABEL_KEYS) as RequestStatus[];
 
 export function RequestTable({ requests }: RequestTableProps) {
+  const { t, locale } = useT();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<RequestStatus | "all">(
     "all"
@@ -49,19 +51,19 @@ export function RequestTable({ requests }: RequestTableProps) {
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="flex-1 space-y-1">
           <Label htmlFor="search" className="sr-only">
-            Hanapin ang request
+            {t("table.search.label")}
           </Label>
           <Input
             id="search"
             className="h-12 bg-card text-base"
-            placeholder="Hanapin ayon sa pangalan, reference number, o dokumento"
+            placeholder={t("table.search.placeholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
         <div className="space-y-1">
           <Label htmlFor="status-filter" className="sr-only">
-            I-filter ayon sa status
+            {t("table.filter.label")}
           </Label>
           <select
             id="status-filter"
@@ -71,10 +73,10 @@ export function RequestTable({ requests }: RequestTableProps) {
               setStatusFilter(e.target.value as RequestStatus | "all")
             }
           >
-            <option value="all">Lahat ng status</option>
+            <option value="all">{t("table.filter.all")}</option>
             {STATUSES.map((status) => (
               <option key={status} value={status}>
-                {STATUS_CONFIG[status].label}
+                {t(STATUS_LABEL_KEYS[status])}
               </option>
             ))}
           </select>
@@ -84,54 +86,57 @@ export function RequestTable({ requests }: RequestTableProps) {
       {requests.length === 0 ? (
         <EmptyState
           icon={Inbox}
-          title="Wala pang request"
-          description="Lalabas dito ang mga request ng mga residente sa sandaling may mag-submit. Maaari mo itong subukan sa pahina ng Mag-request."
+          title={t("table.empty.title")}
+          description={t("table.empty.body")}
           action={
             <Button asChild variant="outline">
-              <Link href="/requests/new">Pumunta sa form ng request</Link>
+              <Link href="/requests/new">{t("table.empty.action")}</Link>
             </Button>
           }
         />
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={Search}
-          title="Walang tumugma sa hinahanap mo"
-          description="Subukan ang ibang pangalan, reference number, o status."
+          title={t("table.noMatch.title")}
+          description={t("table.noMatch.body")}
           action={
             <Button type="button" variant="outline" onClick={clearFilters}>
-              I-clear ang paghahanap
+              {t("table.noMatch.action")}
             </Button>
           }
         />
       ) : (
         <>
           <p aria-live="polite" className="text-sm text-muted-foreground">
-            Ipinapakita ang {filtered.length} sa {requests.length} na request.
+            {t("table.count", {
+              shown: filtered.length,
+              total: requests.length,
+            })}
           </p>
 
           {/* Table para sa malalaking screen */}
           <div className="hidden overflow-x-auto rounded-lg border bg-card shadow-sm lg:block">
             <table className="w-full text-left text-sm">
-              <caption className="sr-only">Listahan ng mga request</caption>
+              <caption className="sr-only">{t("table.caption")}</caption>
               <thead className="border-b bg-surface text-muted-foreground">
                 <tr>
                   <th scope="col" className="p-4 font-medium">
-                    Reference
+                    {t("table.col.reference")}
                   </th>
                   <th scope="col" className="p-4 font-medium">
-                    Pangalan
+                    {t("table.col.name")}
                   </th>
                   <th scope="col" className="p-4 font-medium">
-                    Dokumento
+                    {t("table.col.document")}
                   </th>
                   <th scope="col" className="p-4 font-medium">
-                    Petsa
+                    {t("table.col.date")}
                   </th>
                   <th scope="col" className="p-4 font-medium">
-                    Status
+                    {t("table.col.status")}
                   </th>
                   <th scope="col" className="p-4">
-                    <span className="sr-only">Aksyon</span>
+                    <span className="sr-only">{t("table.col.action")}</span>
                   </th>
                 </tr>
               </thead>
@@ -144,14 +149,16 @@ export function RequestTable({ requests }: RequestTableProps) {
                     <td className="p-4">{r.fullName}</td>
                     <td className="p-4">{r.documentName}</td>
                     <td className="whitespace-nowrap p-4">
-                      {formatDate(r.createdAt)}
+                      {formatDate(r.createdAt, locale)}
                     </td>
                     <td className="p-4">
                       <StatusBadge status={r.status} />
                     </td>
                     <td className="p-4 text-right">
                       <Button asChild variant="outline" size="sm">
-                        <Link href={`/admin/requests/${r.id}`}>Suriin</Link>
+                        <Link href={`/admin/requests/${r.id}`}>
+                          {t("table.review")}
+                        </Link>
                       </Button>
                     </td>
                   </tr>
@@ -179,12 +186,12 @@ export function RequestTable({ requests }: RequestTableProps) {
 
                 <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
                   <span>{r.referenceNo}</span>
-                  <span>{formatDate(r.createdAt)}</span>
+                  <span>{formatDate(r.createdAt, locale)}</span>
                 </div>
 
                 <Button asChild variant="outline" className="w-full">
                   <Link href={`/admin/requests/${r.id}`}>
-                    Suriin
+                    {t("table.review")}
                     <ChevronRight aria-hidden="true" className="size-4" />
                   </Link>
                 </Button>

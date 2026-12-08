@@ -6,13 +6,16 @@ import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatsCards } from "@/components/admin/stats-cards";
 import { RequestTable } from "@/components/admin/request-table";
+import { useT } from "@/i18n/use-t";
 import { listRequests } from "@/services/admin-requests.service";
 import type { AdminRequestSummary } from "@/types/admin";
 
 function DashboardSkeleton() {
+  const { t } = useT();
+
   return (
     <div role="status" className="space-y-8">
-      <span className="sr-only">Kinukuha ang mga request...</span>
+      <span className="sr-only">{t("admin.requests.loading")}</span>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
@@ -46,6 +49,7 @@ function DashboardSkeleton() {
 }
 
 export function AdminDashboard() {
+  const { t, tMessage } = useT();
   const [requests, setRequests] = useState<AdminRequestSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -59,9 +63,7 @@ export function AdminDashboard() {
         if (active) setRequests(data);
       } catch (err) {
         if (active) {
-          setError(
-            err instanceof Error ? err.message : "May nangyaring problema."
-          );
+          setError(err instanceof Error ? err.message : "error.generic");
         }
       } finally {
         if (active) setLoading(false);
@@ -78,9 +80,9 @@ export function AdminDashboard() {
   return (
     <>
       <div>
-        <h1 className="text-2xl font-bold">Mga request</h1>
+        <h1 className="text-2xl font-bold">{t("admin.requests.title")}</h1>
         <p className="text-muted-foreground">
-          Suriin ang mga request ng mga residente at i-update ang status nila.
+          {t("admin.requests.subtitle")}
         </p>
       </div>
 
@@ -88,13 +90,13 @@ export function AdminDashboard() {
 
       {error && (
         <div className="space-y-3">
-          <Notice variant="error">{error}</Notice>
+          <Notice variant="error">{tMessage(error)}</Notice>
           <Button
             type="button"
             variant="outline"
             onClick={() => window.location.reload()}
           >
-            Subukan ulit
+            {t("common.retry")}
           </Button>
         </div>
       )}

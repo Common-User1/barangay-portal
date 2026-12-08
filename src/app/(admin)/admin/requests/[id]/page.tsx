@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ReviewPanel } from "@/components/admin/review-panel";
+import { PageLoading } from "@/components/ui/page-loading";
 
 export const metadata: Metadata = {
-  title: "Admin: Suriin ang request",
+  title: "Admin: Review request",
 };
 
 // Naka-protekta ng login ang admin, kaya hindi ito susuriin para sa instant navigation
@@ -20,13 +21,7 @@ async function ReviewContent({ params }: PageProps) {
 
 export default function ReviewPage({ params }: PageProps) {
   return (
-    <Suspense
-      fallback={
-        <p role="status" className="text-muted-foreground">
-          Sandali lang...
-        </p>
-      }
-    >
+    <Suspense fallback={<PageLoading />}>
       <ReviewContent params={params} />
     </Suspense>
   );
