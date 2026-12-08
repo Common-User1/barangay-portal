@@ -4,23 +4,27 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Landmark } from "lucide-react";
 import { AuthGuard } from "@/components/layout/auth-guard";
+import { LanguageToggle } from "@/components/layout/language-toggle";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { useAuth } from "@/hooks/use-auth";
+import type { MessageKey } from "@/i18n/messages";
+import { useT } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/services/auth.service";
 
-const ROLE_LABEL: Record<UserRole, string> = {
-  resident: "Residente",
-  staff: "Staff",
-  admin: "Admin",
+const ROLE_KEYS: Record<UserRole, MessageKey> = {
+  resident: "role.resident",
+  staff: "role.staff",
+  admin: "role.admin",
 };
 
-const ADMIN_LINKS = [
-  { href: "/admin", label: "Mga request" },
-  { href: "/admin/announcements", label: "Mga abiso" },
+const ADMIN_LINKS: { href: string; labelKey: MessageKey }[] = [
+  { href: "/admin", labelKey: "admin.nav.requests" },
+  { href: "/admin/announcements", labelKey: "admin.nav.announcements" },
 ];
 
 function AdminHeader() {
+  const { t } = useT();
   const { profile } = useAuth();
   const name = profile?.fullName || profile?.email || "";
   const initial = name.trim().charAt(0).toUpperCase();
@@ -33,8 +37,10 @@ function AdminHeader() {
             <Landmark aria-hidden="true" className="size-5" />
           </span>
           <span>
-            Barangay Portal{" "}
-            <span className="font-normal text-muted-foreground">Admin</span>
+            {t("brand.name")}{" "}
+            <span className="font-normal text-muted-foreground">
+              {t("admin.nav.label")}
+            </span>
           </span>
         </Link>
 
@@ -50,7 +56,7 @@ function AdminHeader() {
               <div className="hidden leading-tight sm:block">
                 <p className="text-sm font-medium">{name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {ROLE_LABEL[profile.role]}
+                  {t(ROLE_KEYS[profile.role])}
                 </p>
               </div>
             </div>
@@ -63,38 +69,42 @@ function AdminHeader() {
 }
 
 function AdminNav() {
+  const { t } = useT();
   const pathname = usePathname();
 
-  // Ang "Mga request" ay kasama rin ang pahina ng pagsusuri ng bawat request
+  // Ang "Requests" ay kasama rin ang pahina ng pagsusuri ng bawat request
   const isActive = (href: string) =>
     href === "/admin"
       ? pathname === "/admin" || pathname.startsWith("/admin/requests")
       : pathname.startsWith(href);
 
   return (
-    <nav aria-label="Admin" className="border-b bg-card">
-      <ul className="mx-auto flex max-w-6xl gap-1 px-4 sm:px-6">
-        {ADMIN_LINKS.map((link) => {
-          const active = isActive(link.href);
+    <nav aria-label={t("admin.nav.label")} className="border-b bg-card">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <ul className="flex gap-1">
+          {ADMIN_LINKS.map((link) => {
+            const active = isActive(link.href);
 
-          return (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-11 items-center border-b-2 px-3 text-base transition-colors",
-                  active
-                    ? "border-primary font-medium text-primary"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {link.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+            return (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-11 items-center border-b-2 px-3 text-base transition-colors",
+                    active
+                      ? "border-primary font-medium text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {t(link.labelKey)}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <LanguageToggle />
+      </div>
     </nav>
   );
 }

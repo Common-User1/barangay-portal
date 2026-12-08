@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/hooks/use-auth";
+import { useT } from "@/i18n/use-t";
 import type { UserRole } from "@/services/auth.service";
 
 type AuthGuardProps = {
@@ -13,6 +14,7 @@ type AuthGuardProps = {
 
 export function AuthGuard({ allowedRoles, children }: AuthGuardProps) {
   const router = useRouter();
+  const { t } = useT();
   const { profile, loading } = useAuth();
   const allowed = !!profile && allowedRoles.includes(profile.role);
 
@@ -32,7 +34,7 @@ export function AuthGuard({ allowedRoles, children }: AuthGuardProps) {
         className="flex min-h-screen flex-col items-center justify-center gap-3 bg-surface p-6 text-muted-foreground"
       >
         <Spinner className="size-8 border-[3px]" />
-        <p>Sandali lang...</p>
+        <p>{t("common.loading")}</p>
       </div>
     );
   }
