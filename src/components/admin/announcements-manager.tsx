@@ -7,6 +7,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AnnouncementForm } from "@/components/admin/announcement-form";
+import type { MessageKey } from "@/i18n/messages";
+import { useT } from "@/i18n/use-t";
 import { formatDate } from "@/lib/format";
 import {
   createAnnouncement,
@@ -31,6 +33,7 @@ function AnnouncementItem({
   onTogglePublished,
   onDelete,
 }: ItemProps) {
+  const { t, locale } = useT();
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -52,7 +55,7 @@ function AnnouncementItem({
             body: item.body,
             isPublished: item.isPublished,
           }}
-          submitLabel="I-save ang pagbabago"
+          submitLabel={t("ann.saveChanges")}
           onCancel={() => setEditing(false)}
           onSubmit={async (values) => {
             const ok = await withBusy(() => onUpdate(item.id, values));
@@ -70,16 +73,16 @@ function AnnouncementItem({
         <div className="space-y-1">
           <h3 className="text-lg font-semibold">{item.title}</h3>
           <p className="text-sm text-muted-foreground">
-            Na-post noong {formatDate(item.createdAt)}
+            {t("ann.postedOn", { date: formatDate(item.createdAt, locale) })}
           </p>
         </div>
         {item.isPublished ? (
-          <span className="inline-flex items-center rounded-full border border-green-200 bg-green-100 px-3 py-1 text-sm font-medium text-green-800">
-            Nakalathala
+          <span className="inline-flex items-center rounded-full border border-green-200 bg-green-100 px-3 py-1 text-sm font-medium text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
+            {t("ann.badge.published")}
           </span>
         ) : (
           <span className="inline-flex items-center rounded-full border bg-muted px-3 py-1 text-sm font-medium text-muted-foreground">
-            Nakatago
+            {t("ann.badge.hidden")}
           </span>
         )}
       </div>
@@ -89,11 +92,11 @@ function AnnouncementItem({
       {confirming ? (
         <div
           role="group"
-          aria-label="Kumpirmahin ang pagbura"
-          className="space-y-3 rounded-lg border border-red-200 bg-red-50 p-4"
+          aria-label={t("ann.confirm.label")}
+          className="space-y-3 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-800 dark:bg-red-950"
         >
-          <p className="font-medium text-red-900">
-            Sigurado ka bang buburahin ang abisong ito? Hindi na ito maibabalik.
+          <p className="font-medium text-red-900 dark:text-red-100">
+            {t("ann.confirm.text")}
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button
@@ -102,7 +105,7 @@ function AnnouncementItem({
               disabled={busy}
               onClick={() => withBusy(() => onDelete(item.id))}
             >
-              {busy ? "Binubura..." : "Oo, burahin"}
+              {busy ? t("ann.confirm.deleting") : t("ann.confirm.yes")}
             </Button>
             <Button
               type="button"
@@ -110,7 +113,7 @@ function AnnouncementItem({
               disabled={busy}
               onClick={() => setConfirming(false)}
             >
-              Huwag
+              {t("ann.confirm.no")}
             </Button>
           </div>
         </div>
@@ -122,7 +125,7 @@ function AnnouncementItem({
             disabled={busy}
             onClick={() => setEditing(true)}
           >
-            I-edit
+            {t("ann.edit")}
           </Button>
           <Button
             type="button"
@@ -132,7 +135,7 @@ function AnnouncementItem({
               withBusy(() => onTogglePublished(item.id, !item.isPublished))
             }
           >
-            {item.isPublished ? "Itago sa publiko" : "Ilathala"}
+            {item.isPublished ? t("ann.hide") : t("ann.publish")}
           </Button>
           <Button
             type="button"
@@ -140,7 +143,7 @@ function AnnouncementItem({
             disabled={busy}
             onClick={() => setConfirming(true)}
           >
-            Burahin
+            {t("ann.delete")}
           </Button>
         </div>
       )}
@@ -149,6 +152,7 @@ function AnnouncementItem({
 }
 
 export function AnnouncementsManager() {
+  const { t, tMessage } = useT();
   const [items, setItems] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -167,9 +171,7 @@ export function AnnouncementsManager() {
       })
       .catch((err) => {
         if (!active) return;
-        setLoadError(
-          err instanceof Error ? err.message : "May nangyaring problema."
-        );
+        setLoadError(err instanceof Error ? err.message : "error.generic");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -180,63 +182,57 @@ export function AnnouncementsManager() {
     };
   }, [reloadKey]);
 
-  async function run(action: () => Promise<void>, message: string) {
+  // Ang successMessage ay susi ng salin; isinasalin kapag ipinapakita
+  async function run(action: () => Promise<void>, successMessage: MessageKey) {
     setActionError("");
     setSuccess("");
 
     try {
       await action();
-      setSuccess(message);
+      setSuccess(successMessage);
       setReloadKey((key) => key + 1);
       return true;
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : "May nangyaring problema."
-      );
+      setActionError(err instanceof Error ? err.message : "error.generic");
       return false;
     }
   }
 
   const handleCreate = (values: AnnouncementFormValues) =>
-    run(() => createAnnouncement(values), "Naipost na ang abiso.");
+    run(() => createAnnouncement(values), "ann.msg.created");
 
   const handleUpdate = (id: string, values: AnnouncementFormValues) =>
-    run(() => updateAnnouncement(id, values), "Na-save ang mga pagbabago.");
+    run(() => updateAnnouncement(id, values), "ann.msg.updated");
 
   const handleTogglePublished = (id: string, next: boolean) =>
     run(
       () => setAnnouncementPublished(id, next),
-      next
-        ? "Nailathala na ang abiso."
-        : "Naitago na ang abiso sa publiko."
+      next ? "ann.msg.published" : "ann.msg.hidden"
     );
 
   const handleDelete = (id: string) =>
-    run(() => deleteAnnouncement(id), "Nabura na ang abiso.");
+    run(() => deleteAnnouncement(id), "ann.msg.deleted");
 
   return (
     <>
       <div>
-        <h1 className="text-2xl font-bold">Mga abiso</h1>
-        <p className="text-muted-foreground">
-          Mag-post ng mga abiso para sa mga residente. Ang nailathala ay
-          makikita sa unang pahina.
-        </p>
+        <h1 className="text-2xl font-bold">{t("ann.title")}</h1>
+        <p className="text-muted-foreground">{t("ann.subtitle")}</p>
       </div>
 
-      {actionError && <Notice variant="error">{actionError}</Notice>}
-      {success && <Notice variant="success">{success}</Notice>}
+      {actionError && <Notice variant="error">{tMessage(actionError)}</Notice>}
+      {success && <Notice variant="success">{tMessage(success)}</Notice>}
 
       <section
         aria-labelledby="new-announcement-heading"
         className="space-y-4 rounded-lg border bg-card p-5 shadow-sm sm:p-6"
       >
         <h2 id="new-announcement-heading" className="text-lg font-semibold">
-          Magdagdag ng abiso
+          {t("ann.add")}
         </h2>
         <AnnouncementForm
           idPrefix="new"
-          submitLabel="I-post ang abiso"
+          submitLabel={t("ann.post")}
           resetOnSuccess
           onSubmit={handleCreate}
         />
@@ -244,12 +240,12 @@ export function AnnouncementsManager() {
 
       <section aria-labelledby="all-announcements-heading" className="space-y-4">
         <h2 id="all-announcements-heading" className="text-lg font-semibold">
-          Lahat ng abiso
+          {t("ann.all")}
         </h2>
 
         {loading ? (
           <div role="status" className="space-y-4">
-            <span className="sr-only">Kinukuha ang mga abiso...</span>
+            <span className="sr-only">{t("ann.loading")}</span>
             {Array.from({ length: 2 }).map((_, index) => (
               <div
                 key={index}
@@ -263,20 +259,20 @@ export function AnnouncementsManager() {
           </div>
         ) : loadError ? (
           <div className="space-y-3">
-            <Notice variant="error">{loadError}</Notice>
+            <Notice variant="error">{tMessage(loadError)}</Notice>
             <Button
               type="button"
               variant="outline"
               onClick={() => window.location.reload()}
             >
-              Subukan ulit
+              {t("common.retry")}
             </Button>
           </div>
         ) : items.length === 0 ? (
           <EmptyState
             icon={Megaphone}
-            title="Wala pang abiso"
-            description="Gamitin ang form sa itaas para mag-post ng unang abiso. Lalabas ito sa unang pahina kapag nailathala."
+            title={t("ann.empty.title")}
+            description={t("ann.empty.body")}
           />
         ) : (
           <ul className="space-y-4">

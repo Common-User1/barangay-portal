@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RequiredMark } from "@/components/ui/required-mark";
 import { Textarea } from "@/components/ui/textarea";
+import { useT } from "@/i18n/use-t";
 import { fieldAria } from "@/lib/form-aria";
 import {
   announcementSchema,
@@ -37,6 +38,7 @@ export function AnnouncementForm({
   onSubmit,
   onCancel,
 }: AnnouncementFormProps) {
+  const { t } = useT();
   const {
     register,
     handleSubmit,
@@ -60,13 +62,13 @@ export function AnnouncementForm({
     <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
       <div className="space-y-2">
         <Label htmlFor={titleId}>
-          Pamagat
+          {t("ann.field.title")}
           <RequiredMark />
         </Label>
         <Input
           id={titleId}
           className="h-12 bg-card text-base"
-          placeholder="Halimbawa: Sarado ang opisina sa Lunes"
+          placeholder={t("ann.field.titlePlaceholder")}
           {...fieldAria(titleId, !!errors.title)}
           {...register("title")}
         />
@@ -75,14 +77,14 @@ export function AnnouncementForm({
 
       <div className="space-y-2">
         <Label htmlFor={bodyId}>
-          Nilalaman
+          {t("ann.field.body")}
           <RequiredMark />
         </Label>
         <Textarea
           id={bodyId}
           className="bg-card text-base"
           rows={4}
-          placeholder="Isulat ang abiso para sa mga residente. Hanggang 500 titik."
+          placeholder={t("ann.field.bodyPlaceholder")}
           {...fieldAria(bodyId, !!errors.body)}
           {...register("body")}
         />
@@ -96,18 +98,16 @@ export function AnnouncementForm({
           className="mt-1 size-5 accent-primary"
           {...register("isPublished")}
         />
-        <Label htmlFor={publishedId}>
-          Ilathala agad (makikita ng publiko sa unang pahina)
-        </Label>
+        <Label htmlFor={publishedId}>{t("ann.field.publish")}</Label>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button type="submit" size="lg" disabled={isSubmitting}>
-          {isSubmitting ? "Sine-save..." : submitLabel}
+          {isSubmitting ? t("ann.saving") : submitLabel}
         </Button>
         {onCancel && (
           <Button type="button" size="lg" variant="outline" onClick={onCancel}>
-            Kanselahin
+            {t("common.cancel")}
           </Button>
         )}
       </div>
