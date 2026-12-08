@@ -1,14 +1,20 @@
+import { adminEn, adminFil } from "@/i18n/messages/admin";
+import { authEn, authFil } from "@/i18n/messages/auth";
 import { commonEn, commonFil } from "@/i18n/messages/common";
 import { requestsEn, requestsFil } from "@/i18n/messages/requests";
 
 export type Lang = "en" | "fil";
 
-// Isasama rito ang mga susunod na bahagi ng mga salin (auth, admin)
-const en = { ...commonEn, ...requestsEn };
+const en = { ...commonEn, ...requestsEn, ...authEn, ...adminEn };
 
 export type MessageKey = keyof typeof en;
 
 // Kung may kulang o sobrang susi sa Filipino, magkakaroon ng error ang TypeScript
-const fil: Record<MessageKey, string> = { ...commonFil, ...requestsFil };
+const fil: Record<MessageKey, string> = {
+  ...commonFil,
+  ...requestsFil,
+  ...authFil,
+  ...adminFil,
+};
 
 export const messages: Record<Lang, Record<MessageKey, string>> = { en, fil };
