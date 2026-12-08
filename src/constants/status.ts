@@ -11,7 +11,7 @@ export const REQUEST_STATUS = {
 export type RequestStatus =
   (typeof REQUEST_STATUS)[keyof typeof REQUEST_STATUS];
 
-// Mga susi ng salin ng bawat status (ginagamit ng mga component)
+// Mga susi ng salin ng bawat status (ang teksto ay nasa src/i18n/messages)
 export const STATUS_LABEL_KEYS: Record<RequestStatus, MessageKey> = {
   submitted: "status.submitted",
   under_review: "status.under_review",
@@ -28,42 +28,25 @@ export const STATUS_DESCRIPTION_KEYS: Record<RequestStatus, MessageKey> = {
   rejected: "statusDesc.rejected",
 };
 
-type StatusConfig = {
-  label: string;
-  description: string;
-  className: string;
-};
-
-// Isang lugar lang para sa kulay ng bawat status (may bersyon para sa dark mode).
-// Ang `label` at `description` ay pansamantala pa para sa admin; aalisin kapag na-convert na ito.
-export const STATUS_CONFIG: Record<RequestStatus, StatusConfig> = {
+// Isang lugar lang para sa kulay ng bawat status (may bersyon para sa dark mode)
+export const STATUS_CONFIG: Record<RequestStatus, { className: string }> = {
   submitted: {
-    label: "Naisumite",
-    description: "Natanggap na ang iyong request.",
     className:
       "bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950 dark:text-blue-200 dark:border-blue-800",
   },
   under_review: {
-    label: "Sinusuri",
-    description: "Sinusuri ng barangay staff ang iyong request.",
     className:
       "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950 dark:text-amber-200 dark:border-amber-800",
   },
   approved: {
-    label: "Aprubado",
-    description: "Naaprubahan ang iyong request.",
     className:
       "bg-green-100 text-green-800 border-green-200 dark:bg-green-950 dark:text-green-200 dark:border-green-800",
   },
   ready_for_pickup: {
-    label: "Handa na",
-    description: "Pwede mo nang kunin ang dokumento sa barangay hall.",
     className:
       "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-200 dark:border-emerald-800",
   },
   rejected: {
-    label: "Hindi naaprubahan",
-    description: "Hindi naaprubahan ang request. Tingnan ang komento.",
     className:
       "bg-red-100 text-red-800 border-red-200 dark:bg-red-950 dark:text-red-200 dark:border-red-800",
   },

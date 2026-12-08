@@ -1,15 +1,16 @@
 import { REQUEST_STATUS, type RequestStatus } from "@/constants/status";
+import type { MessageKey } from "@/i18n/messages";
 
 export type StatusAction = {
   to: RequestStatus;
-  label: string;
+  labelKey: MessageKey;
   variant: "default" | "outline" | "destructive";
   requiresComment: boolean;
 };
 
 const reject: StatusAction = {
   to: REQUEST_STATUS.REJECTED,
-  label: "Hindi aprubahan",
+  labelKey: "action.rejected",
   variant: "destructive",
   requiresComment: true,
 };
@@ -19,7 +20,7 @@ export const STATUS_ACTIONS: Record<RequestStatus, StatusAction[]> = {
   submitted: [
     {
       to: REQUEST_STATUS.UNDER_REVIEW,
-      label: "Simulan ang pagsusuri",
+      labelKey: "action.under_review",
       variant: "default",
       requiresComment: false,
     },
@@ -28,7 +29,7 @@ export const STATUS_ACTIONS: Record<RequestStatus, StatusAction[]> = {
   under_review: [
     {
       to: REQUEST_STATUS.APPROVED,
-      label: "Aprubahan",
+      labelKey: "action.approved",
       variant: "default",
       requiresComment: false,
     },
@@ -37,7 +38,7 @@ export const STATUS_ACTIONS: Record<RequestStatus, StatusAction[]> = {
   approved: [
     {
       to: REQUEST_STATUS.READY_FOR_PICKUP,
-      label: "Handa na para kunin",
+      labelKey: "action.ready_for_pickup",
       variant: "default",
       requiresComment: false,
     },
