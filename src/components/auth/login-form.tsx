@@ -8,11 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldError } from "@/components/ui/field-error";
+import { useT } from "@/i18n/use-t";
 import { fieldAria } from "@/lib/form-aria";
 import { getCurrentProfile, signIn } from "@/services/auth.service";
 import { loginSchema, type LoginFormValues } from "@/lib/validations/auth";
 
 export function LoginForm() {
+  const { t } = useT();
+  // Susi ng salin o mensahe; isinasalin ng FieldError
   const [submitError, setSubmitError] = useState("");
 
   const {
@@ -31,7 +34,7 @@ export function LoginForm() {
       await signIn(values);
     } catch (error) {
       setSubmitError(
-        error instanceof Error ? error.message : "May nangyaring problema."
+        error instanceof Error ? error.message : "error.generic"
       );
       return;
     }
@@ -55,7 +58,7 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">{t("field.email")}</Label>
         <Input
           id="email"
           type="email"
@@ -69,7 +72,7 @@ export function LoginForm() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
+        <Label htmlFor="password">{t("field.password")}</Label>
         <Input
           id="password"
           type="password"
@@ -89,13 +92,13 @@ export function LoginForm() {
         className="w-full"
         disabled={isSubmitting}
       >
-        {isSubmitting ? "Nagla-login..." : "Mag-login"}
+        {isSubmitting ? t("login.submitting") : t("login.submit")}
       </Button>
 
       <p className="text-center text-sm text-muted-foreground">
-        Wala ka pang account?{" "}
+        {t("login.noAccount")}{" "}
         <Link href="/register" className="text-primary hover:underline">
-          Gumawa ng account
+          {t("nav.register")}
         </Link>
       </p>
     </form>

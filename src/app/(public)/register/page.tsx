@@ -7,15 +7,15 @@ import {
 import { RegisterForm } from "@/components/auth/register-form";
 
 export const metadata: Metadata = {
-  title: "Gumawa ng account",
+  title: "Create an account",
 };
 
 export default function RegisterPage() {
   return (
     <PageContainer size="narrow">
       <PageHeader
-        title="Gumawa ng account"
-        description="Para masubaybayan mo ang mga request mo sa isang lugar."
+        titleKey="register.title"
+        descriptionKey="register.subtitle"
       />
       <FormCard>
         <RegisterForm />

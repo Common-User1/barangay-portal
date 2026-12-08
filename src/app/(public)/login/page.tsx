@@ -7,16 +7,13 @@ import {
 import { LoginForm } from "@/components/auth/login-form";
 
 export const metadata: Metadata = {
-  title: "Mag-login",
+  title: "Log in",
 };
 
 export default function LoginPage() {
   return (
     <PageContainer size="narrow">
-      <PageHeader
-        title="Mag-login"
-        description="Ilagay ang email at password ng account mo."
-      />
+      <PageHeader titleKey="login.title" descriptionKey="login.subtitle" />
       <FormCard>
         <LoginForm />
       </FormCard>
