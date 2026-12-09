@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Landmark } from "lucide-react";
 import { AuthGuard } from "@/components/layout/auth-guard";
 import { LanguageToggle } from "@/components/layout/language-toggle";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { useAuth } from "@/hooks/use-auth";
 import type { MessageKey } from "@/i18n/messages";
@@ -38,15 +39,16 @@ function AdminHeader() {
           </span>
           <span>
             {t("brand.name")}{" "}
-            <span className="font-normal text-muted-foreground">
+            <span className="hidden font-normal text-muted-foreground sm:inline">
               {t("admin.nav.label")}
             </span>
           </span>
         </Link>
 
         <div className="flex items-center gap-3">
+          <ThemeToggle />
           {profile && (
-            <div className="flex items-center gap-2">
+            <div className="hidden items-center gap-2 sm:flex">
               <span
                 aria-hidden="true"
                 className="flex size-9 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary"

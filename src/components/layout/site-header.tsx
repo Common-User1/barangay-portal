@@ -7,6 +7,7 @@ import { Landmark, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { LanguageToggle } from "@/components/layout/language-toggle";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { useAuth } from "@/hooks/use-auth";
 import type { MessageKey } from "@/i18n/messages";
 import { useT } from "@/i18n/use-t";
@@ -84,8 +85,9 @@ export function SiteHeader() {
               );
             })}
 
-            <li>
+            <li className="flex items-center gap-2">
               <LanguageToggle />
+              <ThemeToggle />
             </li>
 
             {!loading && !profile && (
@@ -163,8 +165,9 @@ export function SiteHeader() {
               );
             })}
 
-            <li className="px-3 pt-2">
+            <li className="flex items-center gap-3 px-3 pt-2">
               <LanguageToggle />
+              <ThemeToggle />
             </li>
 
             {!loading && !profile && (
