@@ -2,10 +2,11 @@ import { adminEn, adminFil } from "@/i18n/messages/admin";
 import { authEn, authFil } from "@/i18n/messages/auth";
 import { commonEn, commonFil } from "@/i18n/messages/common";
 import { requestsEn, requestsFil } from "@/i18n/messages/requests";
+import { themeEn, themeFil } from "@/i18n/messages/theme";
 
 export type Lang = "en" | "fil";
 
-const en = { ...commonEn, ...requestsEn, ...authEn, ...adminEn };
+const en = { ...commonEn, ...requestsEn, ...authEn, ...adminEn, ...themeEn };
 
 export type MessageKey = keyof typeof en;
 
@@ -15,6 +16,7 @@ const fil: Record<MessageKey, string> = {
   ...requestsFil,
   ...authFil,
   ...adminFil,
+  ...themeFil,
 };
 
 export const messages: Record<Lang, Record<MessageKey, string>> = { en, fil };
