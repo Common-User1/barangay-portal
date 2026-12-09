@@ -18,6 +18,10 @@ export const metadata: Metadata = {
     "Request barangay clearances, certificates, and other documents online.",
 };
 
+// Tumatakbo bago mag-render ang pahina para walang kislap ng maliwanag kapag dark ang napili.
+// Light mode ang default: dark lang kung ito ang naka-save.
+const THEME_SCRIPT = `try{if(localStorage.getItem("barangay-theme")==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -27,6 +31,9 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${inter.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full font-sans">
         <SkipLink />
         <LanguageSync />
