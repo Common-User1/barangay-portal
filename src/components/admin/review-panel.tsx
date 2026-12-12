@@ -33,7 +33,7 @@ function BackLink() {
 
   return (
     <Link
-      href="/admin"
+      href="/admin/requests"
       className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
     >
       <ChevronLeft aria-hidden="true" className="size-4" />
@@ -141,7 +141,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
       <div className="space-y-3">
         <Notice variant="error">{tMessage(loadError)}</Notice>
         <Button asChild variant="outline">
-          <Link href="/admin">{t("review.back")}</Link>
+          <Link href="/admin/requests">{t("review.back")}</Link>
         </Button>
       </div>
     );
@@ -155,7 +155,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
         description={t("review.notFound.body")}
         action={
           <Button asChild variant="outline">
-            <Link href="/admin">{t("review.back")}</Link>
+            <Link href="/admin/requests">{t("review.back")}</Link>
           </Button>
         }
       />
