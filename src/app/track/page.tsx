@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import {
-  PageContainer,
+  AppPage,
   PageHeader,
 } from "@/components/layout/page-container";
 import { TrackForm } from "@/components/requests/track-form";
@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function TrackPage() {
   return (
-    <PageContainer>
+    <AppPage width="narrow">
       <PageHeader titleKey="track.title" descriptionKey="track.subtitle" />
       <TrackForm />
-    </PageContainer>
+    </AppPage>
   );
 }

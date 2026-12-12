@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { AnnouncementsSection } from "@/components/announcements/announcements-section";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { AppHeader } from "@/components/shell/app-header";
 import { DOCUMENT_TYPES } from "@/constants/document-types";
 import type { MessageKey } from "@/i18n/messages";
 import { useT } from "@/i18n/use-t";
@@ -45,7 +45,7 @@ export function HomePage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader />
+      <AppHeader variant="public" />
 
       <main id="main-content" className="flex-1">
         <section className="border-b bg-primary-soft">

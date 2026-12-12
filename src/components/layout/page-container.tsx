@@ -2,7 +2,8 @@
 
 import { cn } from "@/lib/utils";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { AppHeader } from "@/components/shell/app-header";
+import { AppShell, type ShellWidth } from "@/components/shell/app-shell";
 import type { MessageKey } from "@/i18n/messages";
 import { useT } from "@/i18n/use-t";
 
@@ -18,7 +19,7 @@ export function PageContainer({
 }: PageContainerProps) {
   return (
     <div className="flex min-h-screen flex-col bg-surface">
-      <SiteHeader />
+      <AppHeader variant="public" />
       <main
         id="main-content"
         className={cn(
@@ -67,4 +68,15 @@ export function FormCard({ children }: { children: React.ReactNode }) {
       {children}
     </div>
   );
+}
+
+// Para sa mga gumaganang pahina (request, track, My requests): may sidebar at header
+export function AppPage({
+  width = "default",
+  children,
+}: {
+  width?: ShellWidth;
+  children: React.ReactNode;
+}) {
+  return <AppShell width={width}>{children}</AppShell>;
 }
