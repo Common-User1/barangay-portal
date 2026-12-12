@@ -197,3 +197,22 @@ label {
   font-size: 1rem;
   line-height: 1.5rem;
 }
+
+/* Drawer ng nabigasyon sa phone */
+dialog[data-drawer][open] {
+  animation: drawer-in 180ms ease-out;
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Huwag mag-scroll ang pahina habang bukas ang drawer */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
