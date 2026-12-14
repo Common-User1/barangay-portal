@@ -18,6 +18,9 @@ type DetailRow = SummaryRow & {
   address: string;
   contact_number: string;
   purpose: string;
+  due_at: string | null;
+  sla_started_at: string | null;
+  sla_paused_at: string | null;
   document_types: {
     name: string;
     fee: number;
@@ -29,6 +32,9 @@ type HistoryRow = {
   status: RequestStatus;
   comment: string | null;
   created_at: string;
+  actor_name: string | null;
+  actor_role: string | null;
+  action: string;
 };
 
 // Ang mga mensahe ng error ay mga susi ng salin ("error.*"), isinasalin sa screen
@@ -65,7 +71,7 @@ export async function getRequestDetail(
   const { data, error } = await supabase
     .from("requests")
     .select(
-      "id, reference_no, full_name, address, contact_number, purpose, status, created_at, document_types(name, fee, requirements)"
+      "id, reference_no, full_name, address, contact_number, purpose, status, created_at, due_at, sla_started_at, sla_paused_at, document_types(name, fee, requirements)"
     )
     .eq("id", id)
     .maybeSingle();
@@ -81,7 +87,7 @@ export async function getRequestDetail(
 
   const { data: historyData, error: historyError } = await supabase
     .from("request_history")
-    .select("status, comment, created_at")
+    .select("status, comment, created_at, actor_name, actor_role, action")
     .eq("request_id", id)
     .order("created_at", { ascending: true });
 
@@ -104,14 +110,22 @@ export async function getRequestDetail(
     requirements: row.document_types?.requirements ?? [],
     status: row.status,
     createdAt: row.created_at,
+    dueAt: row.due_at,
+    slaStartedAt: row.sla_started_at,
+    slaPausedAt: row.sla_paused_at,
     history: history.map((entry) => ({
       status: entry.status,
       comment: entry.comment,
       createdAt: entry.created_at,
+      actorName: entry.actor_name,
+      actorRole: entry.actor_role,
+      action: entry.action,
     })),
   };
 }
 
+// Ang pagpapalit ng status ay dumadaan sa transition_request ng database,
+// na sumusuri sa mga patakaran at nagtatala kung sino ang gumawa.
 export async function updateRequestStatus(
   id: string,
   status: RequestStatus,
@@ -119,17 +133,17 @@ export async function updateRequestStatus(
 ) {
   const supabase = createClient();
 
-  const { error } = await supabase.rpc("update_request_status", {
+  const { error } = await supabase.rpc("transition_request", {
     p_request_id: id,
-    p_status: status,
+    p_to: status,
     p_comment: comment.trim() || null,
   });
 
   if (error) {
     console.error("Supabase error:", error.message);
-    if (error.code === "42501") {
-      throw new Error("error.noPermission");
-    }
+    if (error.code === "42501") throw new Error("error.noPermission");
+    if (error.code === "22023") throw new Error("review.comment.required");
+    if (error.code === "23514") throw new Error("error.invalidTransition");
     throw new Error("error.updateStatus");
   }
 }
