@@ -56,7 +56,7 @@ export const adminEn = {
   "review.update.title": "Update status",
   "review.done": "This request is complete. There are no further steps.",
   "review.comment.label":
-    "Comment for the resident (required when not approving)",
+    "Comment for the resident (required when asking for information or not approving)",
   "review.comment.placeholder":
     "Example: Valid ID is missing. Please bring a copy.",
   "review.comment.required":
@@ -195,7 +195,7 @@ export const adminFil: Record<keyof typeof adminEn, string> = {
   "review.update.title": "I-update ang status",
   "review.done": "Tapos na ang request na ito. Wala nang susunod na hakbang.",
   "review.comment.label":
-    "Komento para sa residente (kailangan kapag hindi aprubado)",
+    "Komento para sa residente (kailangan kapag humihingi ng impormasyon o hindi inaprubahan)",
   "review.comment.placeholder":
     "Halimbawa: Kulang ang valid ID. Pakidala ang kopya.",
   "review.comment.required":
