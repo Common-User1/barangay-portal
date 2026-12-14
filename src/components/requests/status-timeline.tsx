@@ -21,10 +21,12 @@ type StatusTimelineProps = {
 export function StatusTimeline({ status, history }: StatusTimelineProps) {
   const { t, locale } = useT();
 
-  // Kapag rejected, hihinto ang timeline sa "Hindi naaprubahan"
-  // Isama lang ang "Sinusuri" kung dumaan talaga rito ang request
+  // Kapag rejected, hihinto ang timeline sa "Hindi naaprubahan".
+  // Isama lang ang "Sinusuri" kung dumaan talaga rito ang request.
   const wasReviewed = history.some(
-    (h) => h.status === REQUEST_STATUS.UNDER_REVIEW
+    (h) =>
+      h.status === REQUEST_STATUS.UNDER_REVIEW ||
+      h.status === REQUEST_STATUS.NEEDS_INFO
   );
 
   const steps: RequestStatus[] =
@@ -36,16 +38,29 @@ export function StatusTimeline({ status, history }: StatusTimelineProps) {
         ]
       : STATUS_FLOW;
 
-  const currentIndex = steps.indexOf(status);
+  // Ang "needs more information" ay paghinto sa hakbang ng pagsusuri, hindi hiwalay na hakbang
+  const isWaitingForResident = status === REQUEST_STATUS.NEEDS_INFO;
+  const positionStatus = isWaitingForResident
+    ? REQUEST_STATUS.UNDER_REVIEW
+    : status;
+  const currentIndex = steps.indexOf(positionStatus);
 
   return (
     <ol aria-label={t("timeline.aria")}>
       {steps.map((step, index) => {
-        const entry = [...history].reverse().find((h) => h.status === step);
         const isDone = index < currentIndex;
         const isCurrent = index === currentIndex;
         const isRejected = step === REQUEST_STATUS.REJECTED;
+        const isAttention = isCurrent && isWaitingForResident;
         const isLast = index === steps.length - 1;
+
+        // Sa hakbang ng paghihintay, ang ipinapakita ay ang status na needs_info
+        const shownStatus: RequestStatus = isAttention
+          ? REQUEST_STATUS.NEEDS_INFO
+          : step;
+        const entry = [...history]
+          .reverse()
+          .find((h) => h.status === shownStatus);
 
         return (
           <li
@@ -69,7 +84,9 @@ export function StatusTimeline({ status, history }: StatusTimelineProps) {
                 isDone && "border-green-700 bg-green-700 text-white",
                 isCurrent &&
                   !isRejected &&
+                  !isAttention &&
                   "border-primary bg-primary text-primary-foreground",
+                isAttention && "border-orange-700 bg-orange-700 text-white",
                 isCurrent &&
                   isRejected &&
                   "border-destructive bg-destructive text-background",
@@ -96,7 +113,7 @@ export function StatusTimeline({ status, history }: StatusTimelineProps) {
                     : "text-muted-foreground"
                 )}
               >
-                {t(STATUS_LABEL_KEYS[step])}
+                {t(STATUS_LABEL_KEYS[shownStatus])}
                 {isDone && <span className="sr-only"> {t("step.done")}</span>}
                 {isCurrent && (
                   <span className="sr-only"> {t("step.current")}</span>
@@ -104,7 +121,7 @@ export function StatusTimeline({ status, history }: StatusTimelineProps) {
               </p>
               {(isDone || isCurrent) && (
                 <p className="text-sm text-muted-foreground">
-                  {t(STATUS_DESCRIPTION_KEYS[step])}
+                  {t(STATUS_DESCRIPTION_KEYS[shownStatus])}
                 </p>
               )}
               {entry && (
@@ -116,7 +133,11 @@ export function StatusTimeline({ status, history }: StatusTimelineProps) {
                 <p
                   className={cn(
                     "rounded-md border-l-4 bg-muted p-3 text-sm text-foreground",
-                    isRejected ? "border-destructive/50" : "border-primary/40"
+                    isRejected
+                      ? "border-destructive/50"
+                      : isAttention
+                        ? "border-orange-700/60"
+                        : "border-primary/40"
                   )}
                 >
                   {entry.comment}
