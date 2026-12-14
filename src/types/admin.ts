@@ -10,11 +10,22 @@ export type AdminRequestSummary = {
   createdAt: string;
 };
 
+// Talaan ng aktibidad para sa staff: kasama kung sino ang gumawa ng aksyon
+export type AdminHistoryEntry = TrackedHistoryEntry & {
+  actorName: string | null;
+  actorRole: string | null;
+  action: string;
+};
+
 export type AdminRequestDetail = AdminRequestSummary & {
   address: string;
   contactNumber: string;
   purpose: string;
   fee: number;
   requirements: string[];
-  history: TrackedHistoryEntry[];
+  // Processing clock
+  dueAt: string | null;
+  slaStartedAt: string | null;
+  slaPausedAt: string | null;
+  history: AdminHistoryEntry[];
 };

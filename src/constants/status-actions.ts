@@ -8,6 +8,13 @@ export type StatusAction = {
   requiresComment: boolean;
 };
 
+const askForInfo: StatusAction = {
+  to: REQUEST_STATUS.NEEDS_INFO,
+  labelKey: "action.needs_info",
+  variant: "outline",
+  requiresComment: true,
+};
+
 const reject: StatusAction = {
   to: REQUEST_STATUS.REJECTED,
   labelKey: "action.rejected",
@@ -15,7 +22,8 @@ const reject: StatusAction = {
   requiresComment: true,
 };
 
-// Ang susunod na pwedeng gawin ng staff ayon sa kasalukuyang status
+// Ang susunod na pwedeng gawin ng staff ayon sa kasalukuyang status.
+// Dapat tugma ito sa mga patakaran ng transition_request sa database (migration 008).
 export const STATUS_ACTIONS: Record<RequestStatus, StatusAction[]> = {
   submitted: [
     {
@@ -24,12 +32,23 @@ export const STATUS_ACTIONS: Record<RequestStatus, StatusAction[]> = {
       variant: "default",
       requiresComment: false,
     },
+    askForInfo,
     reject,
   ],
   under_review: [
     {
       to: REQUEST_STATUS.APPROVED,
       labelKey: "action.approved",
+      variant: "default",
+      requiresComment: false,
+    },
+    askForInfo,
+    reject,
+  ],
+  needs_info: [
+    {
+      to: REQUEST_STATUS.UNDER_REVIEW,
+      labelKey: "action.resume_review",
       variant: "default",
       requiresComment: false,
     },
@@ -42,7 +61,16 @@ export const STATUS_ACTIONS: Record<RequestStatus, StatusAction[]> = {
       variant: "default",
       requiresComment: false,
     },
+    reject,
   ],
-  ready_for_pickup: [],
+  ready_for_pickup: [
+    {
+      to: REQUEST_STATUS.RELEASED,
+      labelKey: "action.released",
+      variant: "default",
+      requiresComment: false,
+    },
+  ],
+  released: [],
   rejected: [],
 };
