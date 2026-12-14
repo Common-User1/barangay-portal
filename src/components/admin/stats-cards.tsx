@@ -39,13 +39,21 @@ export function StatsCards({ requests }: StatsCardsProps) {
     },
     {
       labelKey: "stats.waiting",
-      value: count(REQUEST_STATUS.SUBMITTED, REQUEST_STATUS.UNDER_REVIEW),
+      value: count(
+        REQUEST_STATUS.SUBMITTED,
+        REQUEST_STATUS.UNDER_REVIEW,
+        REQUEST_STATUS.NEEDS_INFO
+      ),
       icon: Clock,
       tone: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
     },
     {
       labelKey: "stats.approved",
-      value: count(REQUEST_STATUS.APPROVED, REQUEST_STATUS.READY_FOR_PICKUP),
+      value: count(
+        REQUEST_STATUS.APPROVED,
+        REQUEST_STATUS.READY_FOR_PICKUP,
+        REQUEST_STATUS.RELEASED
+      ),
       icon: CircleCheck,
       tone: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
     },

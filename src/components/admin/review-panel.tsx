@@ -22,6 +22,8 @@ import {
   getRequestDetail,
   updateRequestStatus,
 } from "@/services/admin-requests.service";
+import { ActivityLog } from "@/components/admin/activity-log";
+import { DueBadge } from "@/components/admin/due-badge";
 import type { AdminRequestDetail } from "@/types/admin";
 
 type ReviewPanelProps = {
@@ -202,6 +204,13 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
         <StatusBadge status={detail.status} />
       </div>
 
+      <DueBadge
+        status={detail.status}
+        dueAt={detail.dueAt}
+        slaStartedAt={detail.slaStartedAt}
+        slaPausedAt={detail.slaPausedAt}
+      />
+
       <div className="grid gap-6 lg:grid-cols-5">
         <section className="space-y-6 lg:col-span-3">
           <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
@@ -279,6 +288,8 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
 
             {success && <Notice variant="success">{success}</Notice>}
           </div>
+
+          <ActivityLog entries={detail.history} />
         </section>
 
         <section className="space-y-4 self-start rounded-lg border bg-card p-5 shadow-sm lg:sticky lg:top-24 lg:col-span-2">
