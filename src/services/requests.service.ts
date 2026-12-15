@@ -1,39 +1,33 @@
 import { createClient } from "@/lib/supabase/client";
+import { PRIVACY_NOTICE_VERSION } from "@/constants/privacy";
 import type { RequestFormValues } from "@/lib/validations/request";
 import type { RequestStatus } from "@/constants/status";
 import type { TrackedRequest } from "@/types/request";
 
-function generateReferenceNo() {
-  const random = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `BRG-${Date.now().toString().slice(-6)}-${random}`;
-}
-
-// Ang mga mensahe ng error ay mga susi ng salin ("error.*"), isinasalin sa screen
+// Ang mga mensahe ng error ay mga susi ng salin ("error.*"), isinasalin sa screen.
+// Ang pagsusumite ay dumadaan sa submit_request ng database, na sumusuri ng consent,
+// honeypot, at limitasyon, at gumagawa ng reference number.
 export async function createRequest(values: RequestFormValues) {
   const supabase = createClient();
-  const referenceNo = generateReferenceNo();
 
-  // Kung naka-login ang user, iuugnay ang request sa account niya
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const { error } = await supabase.from("requests").insert({
-    reference_no: referenceNo,
-    document_type_id: values.documentTypeId,
-    full_name: values.fullName,
-    address: values.address,
-    contact_number: values.contactNumber,
-    purpose: values.purpose,
-    user_id: user?.id ?? null,
+  const { data, error } = await supabase.rpc("submit_request", {
+    p_document_type_id: values.documentTypeId,
+    p_full_name: values.fullName,
+    p_address: values.address,
+    p_contact_number: values.contactNumber,
+    p_purpose: values.purpose,
+    p_consent: values.consent,
+    p_consent_version: PRIVACY_NOTICE_VERSION,
+    p_website: values.website ?? "",
   });
 
   if (error) {
     console.error("Supabase error:", error.message);
+    if (error.code === "54000") throw new Error("error.tooManyRequests");
     throw new Error("error.submitFailed");
   }
 
-  return { referenceNo };
+  return { referenceNo: data as string };
 }
 
 type TrackedRequestRow = {
