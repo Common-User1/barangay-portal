@@ -102,6 +102,21 @@ export function DetailsStep({ form }: Props) {
         />
         <FieldError id="purpose-error" message={errors.purpose?.message} />
       </div>
+
+      {/* Honeypot: nakatago sa tao at sa screen reader; ang mga bot lang ang pumupuno nito */}
+      <div
+        aria-hidden="true"
+        className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+      >
+        <label htmlFor="website">Website</label>
+        <input
+          id="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          {...register("website")}
+        />
+      </div>
     </div>
   );
 }

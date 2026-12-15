@@ -48,6 +48,8 @@ export function RequestForm() {
       address: "",
       contactNumber: "",
       purpose: "",
+      consent: false,
+      website: "",
     },
     mode: "onTouched",
   });
