@@ -1,5 +1,6 @@
 import type { RequestStatus } from "@/constants/status";
 import type { TrackedHistoryEntry } from "@/types/request";
+import type { DocumentRequirement } from "@/types/uploads";
 
 export type AdminRequestSummary = {
   id: string;
@@ -17,6 +18,23 @@ export type AdminHistoryEntry = TrackedHistoryEntry & {
   action: string;
 };
 
+export type ReviewStatus = "pending" | "accepted" | "rejected";
+
+// Isang na-upload na file ng request
+export type RequestDocument = {
+  id: string;
+  requirementKey: string;
+  filePath: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  reviewStatus: ReviewStatus;
+  reviewNote: string | null;
+  reviewedByName: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+};
+
 export type AdminRequestDetail = AdminRequestSummary & {
   address: string;
   contactNumber: string;
@@ -27,5 +45,10 @@ export type AdminRequestDetail = AdminRequestSummary & {
   dueAt: string | null;
   slaStartedAt: string | null;
   slaPausedAt: string | null;
+  // Mga file at mga requirement na ia-upload
+  documentTypeId: string;
+  documents: RequestDocument[];
+  uploadRequirements: DocumentRequirement[];
+  needsInfoKeys: string[];
   history: AdminHistoryEntry[];
 };

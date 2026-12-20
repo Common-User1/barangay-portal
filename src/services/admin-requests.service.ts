@@ -3,7 +3,10 @@ import type { RequestStatus } from "@/constants/status";
 import type {
   AdminRequestDetail,
   AdminRequestSummary,
+  RequestDocument,
+  ReviewStatus,
 } from "@/types/admin";
+import type { DocumentRequirement } from "@/types/uploads";
 
 type SummaryRow = {
   id: string;
@@ -21,11 +24,34 @@ type DetailRow = SummaryRow & {
   due_at: string | null;
   sla_started_at: string | null;
   sla_paused_at: string | null;
+  document_type_id: string;
+  needs_info_keys: string[] | null;
   document_types: {
     name: string;
     fee: number;
     requirements: string[];
   } | null;
+};
+
+type DocumentRow = {
+  id: string;
+  requirement_key: string;
+  file_path: string;
+  file_name: string;
+  mime_type: string;
+  size_bytes: number;
+  review_status: ReviewStatus;
+  review_note: string | null;
+  reviewed_by_name: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+};
+
+type RequirementRow = {
+  requirement_key: string;
+  mode: "upload" | "in_person";
+  is_required: boolean;
+  sort_order: number;
 };
 
 type HistoryRow = {
@@ -71,7 +97,7 @@ export async function getRequestDetail(
   const { data, error } = await supabase
     .from("requests")
     .select(
-      "id, reference_no, full_name, address, contact_number, purpose, status, created_at, due_at, sla_started_at, sla_paused_at, document_types(name, fee, requirements)"
+      "id, reference_no, full_name, address, contact_number, purpose, status, created_at, due_at, sla_started_at, sla_paused_at, document_type_id, needs_info_keys, document_types(name, fee, requirements)"
     )
     .eq("id", id)
     .maybeSingle();
@@ -98,6 +124,56 @@ export async function getRequestDetail(
 
   const history = (historyData ?? []) as HistoryRow[];
 
+  const { data: documentData, error: documentError } = await supabase
+    .from("request_documents")
+    .select(
+      "id, requirement_key, file_path, file_name, mime_type, size_bytes, review_status, review_note, reviewed_by_name, reviewed_at, created_at"
+    )
+    .eq("request_id", id)
+    .order("created_at", { ascending: true });
+
+  if (documentError) {
+    console.error("Supabase error:", documentError.message);
+    throw new Error("error.requestDetail");
+  }
+
+  const { data: requirementData, error: requirementError } = await supabase
+    .from("document_requirements")
+    .select("requirement_key, mode, is_required, sort_order")
+    .eq("document_type_id", row.document_type_id)
+    .eq("mode", "upload")
+    .order("sort_order", { ascending: true });
+
+  if (requirementError) {
+    console.error("Supabase error:", requirementError.message);
+    throw new Error("error.requestDetail");
+  }
+
+  const documents: RequestDocument[] = ((documentData ?? []) as DocumentRow[]).map(
+    (doc) => ({
+      id: doc.id,
+      requirementKey: doc.requirement_key,
+      filePath: doc.file_path,
+      fileName: doc.file_name,
+      mimeType: doc.mime_type,
+      sizeBytes: doc.size_bytes,
+      reviewStatus: doc.review_status,
+      reviewNote: doc.review_note,
+      reviewedByName: doc.reviewed_by_name,
+      reviewedAt: doc.reviewed_at,
+      createdAt: doc.created_at,
+    })
+  );
+
+  const uploadRequirements: DocumentRequirement[] = (
+    (requirementData ?? []) as RequirementRow[]
+  ).map((req) => ({
+    key: req.requirement_key,
+    mode: req.mode,
+    isRequired: req.is_required,
+    sortOrder: req.sort_order,
+  }));
+
   return {
     id: row.id,
     referenceNo: row.reference_no,
@@ -113,6 +189,10 @@ export async function getRequestDetail(
     dueAt: row.due_at,
     slaStartedAt: row.sla_started_at,
     slaPausedAt: row.sla_paused_at,
+    documentTypeId: row.document_type_id,
+    documents,
+    uploadRequirements,
+    needsInfoKeys: row.needs_info_keys ?? [],
     history: history.map((entry) => ({
       status: entry.status,
       comment: entry.comment,
@@ -129,7 +209,8 @@ export async function getRequestDetail(
 export async function updateRequestStatus(
   id: string,
   status: RequestStatus,
-  comment: string
+  comment: string,
+  requirements: string[] = []
 ) {
   const supabase = createClient();
 
@@ -137,13 +218,59 @@ export async function updateRequestStatus(
     p_request_id: id,
     p_to: status,
     p_comment: comment.trim() || null,
+    p_requirements: status === "needs_info" ? requirements : null,
   });
 
   if (error) {
     console.error("Supabase error:", error.message);
     if (error.code === "42501") throw new Error("error.noPermission");
-    if (error.code === "22023") throw new Error("review.comment.required");
+    if (error.code === "55000") throw new Error("error.documentsNotAccepted");
     if (error.code === "23514") throw new Error("error.invalidTransition");
+    if (error.code === "22023") {
+      throw new Error(
+        error.message.includes("Select at least one")
+          ? "review.needsInfo.selectItems"
+          : "review.comment.required"
+      );
+    }
     throw new Error("error.updateStatus");
   }
+}
+
+// Desisyon ng staff sa isang file
+export async function reviewDocument(
+  documentId: string,
+  decision: "accepted" | "rejected",
+  note: string
+) {
+  const supabase = createClient();
+
+  const { error } = await supabase.rpc("review_document", {
+    p_document_id: documentId,
+    p_decision: decision,
+    p_note: note.trim() || null,
+  });
+
+  if (error) {
+    console.error("Supabase error:", error.message);
+    if (error.code === "42501") throw new Error("error.noPermission");
+    if (error.code === "22023") throw new Error("docs.note.required");
+    throw new Error("error.documentReview");
+  }
+}
+
+// Maikling-buhay na link (60 segundo) para mabuksan ng staff ang pribadong file
+export async function getDocumentUrl(path: string) {
+  const supabase = createClient();
+
+  const { data, error } = await supabase.storage
+    .from("request-attachments")
+    .createSignedUrl(path, 60);
+
+  if (error || !data) {
+    console.error("Storage error:", error?.message);
+    throw new Error("docs.openError");
+  }
+
+  return data.signedUrl;
 }
