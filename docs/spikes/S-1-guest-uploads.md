@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | In progress |
+| **Status** | Passed: all 33 checks as expected |
 | **Question** | Can anyone (no account) upload an ID photo into private storage so that they cannot read, list, replace, or delete anything, with limits on type and size? |
 | **Time box** | One short session |
 | **Decides** | ADR-02 in [03-design.md](../03-design.md) |
@@ -57,8 +57,8 @@
 
 | Date | Situation | Passed of 11 | Notes |
 |---|---|---|---|
-| | Guest | | |
-| | Resident | | |
-| | Staff | | |
+| 19 Dec 2026 | Guest | 11 of 11 | All as expected |
+| 19 Dec 2026 | Resident | 11 of 11 | All as expected |
+| 19 Dec 2026 | Staff | 11 of 11 | All as expected; signed link returned HTTP 200 |
 
-**Decision:** _pending_
+**Decision:** Passed. Guest uploads are adopted as designed (ADR-02 confirmed). Type and size limits are enforced by the bucket itself.
