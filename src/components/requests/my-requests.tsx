@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { ActionRequiredPanel } from "@/components/requests/action-required-panel";
 import { StatusBadge } from "@/components/requests/status-badge";
 import { StatusTimeline } from "@/components/requests/status-timeline";
 import { useAuth } from "@/hooks/use-auth";
@@ -24,8 +25,28 @@ function MyRequestCard({ request }: { request: MyRequestSummary }) {
   const [detail, setDetail] = useState<TrackedRequest | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const panelId = `timeline-${request.referenceNo}`;
+  // Ang pinakabagong status kapag nakuha na ang detalye (maaaring nagbago pagkatapos magpadala ng file)
+  const status = detail?.status ?? request.status;
+
+  async function loadDetail() {
+    setLoading(true);
+    setError("");
+    try {
+      const data = await getRequestByReference(request.referenceNo);
+      if (data) {
+        setDetail(data);
+      } else {
+        setError("myreq.timelineError");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "error.generic");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function toggle() {
     const next = !open;
@@ -33,21 +54,13 @@ function MyRequestCard({ request }: { request: MyRequestSummary }) {
 
     // Kukunin lang ang timeline sa unang pagbukas
     if (next && !detail) {
-      setLoading(true);
-      setError("");
-      try {
-        const data = await getRequestByReference(request.referenceNo);
-        if (data) {
-          setDetail(data);
-        } else {
-          setError("myreq.timelineError");
-        }
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "error.generic");
-      } finally {
-        setLoading(false);
-      }
+      await loadDetail();
     }
+  }
+
+  async function handleSent() {
+    setNotice("action.required.done");
+    await loadDetail();
   }
 
   return (
@@ -65,7 +78,7 @@ function MyRequestCard({ request }: { request: MyRequestSummary }) {
               })}
             </p>
           </div>
-          <StatusBadge status={request.status} />
+          <StatusBadge status={status} />
         </div>
 
         <Button
@@ -85,7 +98,7 @@ function MyRequestCard({ request }: { request: MyRequestSummary }) {
       </div>
 
       {open && (
-        <div id={panelId} className="border-t p-5">
+        <div id={panelId} className="space-y-4 border-t p-5">
           {loading && (
             <div
               role="status"
@@ -96,8 +109,16 @@ function MyRequestCard({ request }: { request: MyRequestSummary }) {
             </div>
           )}
           {error && <Notice variant="error">{tMessage(error)}</Notice>}
+          {notice && <Notice variant="success">{tMessage(notice)}</Notice>}
           {detail && (
             <StatusTimeline status={detail.status} history={detail.history} />
+          )}
+          {detail?.status === "needs_info" && (
+            <ActionRequiredPanel
+              referenceNo={request.referenceNo}
+              isOwner
+              onDone={handleSent}
+            />
           )}
         </div>
       )}
