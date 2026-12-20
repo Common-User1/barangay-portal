@@ -13,9 +13,11 @@ import type { RequestFormValues } from "@/lib/validations/request";
 
 type Props = {
   form: UseFormReturn<RequestFormValues>;
+  // Mga file na na-upload: label ng requirement at ang mga pangalan ng file
+  files?: { label: string; value: string }[];
 };
 
-export function ReviewStep({ form }: Props) {
+export function ReviewStep({ form, files = [] }: Props) {
   const { t } = useT();
   const {
     register,
@@ -34,6 +36,7 @@ export function ReviewStep({ form }: Props) {
     { label: t("review.address"), value: values.address },
     { label: t("review.mobile"), value: values.contactNumber },
     { label: t("review.purpose"), value: values.purpose },
+    ...files,
   ];
 
   return (
