@@ -20,9 +20,12 @@ import { useT } from "@/i18n/use-t";
 import { formatDateTime, formatFee } from "@/lib/format";
 import {
   getRequestDetail,
+  reviewDocument,
   updateRequestStatus,
 } from "@/services/admin-requests.service";
 import { ActivityLog } from "@/components/admin/activity-log";
+import { RequestDocuments } from "@/components/admin/request-documents";
+import { requirementLabel } from "@/constants/requirements";
 import { DueBadge } from "@/components/admin/due-badge";
 import type { AdminRequestDetail } from "@/types/admin";
 
@@ -86,6 +89,9 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");
   const [success, setSuccess] = useState("");
+  const [docError, setDocError] = useState("");
+  // null = awtomatikong pagpili (mga kulang o hindi tinanggap)
+  const [selectedKeys, setSelectedKeys] = useState<string[] | null>(null);
 
   // Kukunin ang data tuwing magbabago ang requestId o reloadKey
   useEffect(() => {
@@ -110,9 +116,31 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
     };
   }, [requestId, reloadKey]);
 
-  async function handleAction(action: StatusAction) {
+  // Desisyon sa isang file; ibinabalik kung nagtagumpay
+  async function handleReviewDocument(
+    id: string,
+    decision: "accepted" | "rejected",
+    note: string
+  ) {
+    setDocError("");
+    try {
+      await reviewDocument(id, decision, note);
+      setReloadKey((key) => key + 1);
+      return true;
+    } catch (err) {
+      setDocError(err instanceof Error ? err.message : "error.generic");
+      return false;
+    }
+  }
+
+  async function handleAction(action: StatusAction, keys: string[]) {
     if (action.requiresComment && !comment.trim()) {
       setActionError("review.comment.required");
+      return;
+    }
+
+    if (action.to === "needs_info" && keys.length === 0) {
+      setActionError("review.needsInfo.selectItems");
       return;
     }
 
@@ -121,8 +149,9 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
     setSuccess("");
 
     try {
-      await updateRequestStatus(requestId, action.to, comment);
+      await updateRequestStatus(requestId, action.to, comment, keys);
       setComment("");
+      setSelectedKeys(null);
       setSuccess(
         t("review.updated", { status: t(STATUS_LABEL_KEYS[action.to]) })
       );
@@ -165,6 +194,30 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
   }
 
   const actions = STATUS_ACTIONS[detail.status];
+  const canReviewDocs = ["submitted", "under_review", "needs_info"].includes(
+    detail.status
+  );
+  const canAskInfo = actions.some((action) => action.to === "needs_info");
+
+  // Awtomatikong mga hihilingin: walang tinanggap na file, at walang file o may hindi tinanggap
+  const autoKeys = detail.uploadRequirements
+    .filter((req) => {
+      const files = detail.documents.filter((d) => d.requirementKey === req.key);
+      const hasAccepted = files.some((d) => d.reviewStatus === "accepted");
+      return (
+        !hasAccepted &&
+        (files.length === 0 || files.some((d) => d.reviewStatus === "rejected"))
+      );
+    })
+    .map((req) => req.key);
+  const effectiveKeys = selectedKeys ?? autoKeys;
+
+  function toggleKey(key: string) {
+    const base = selectedKeys ?? autoKeys;
+    setSelectedKeys(
+      base.includes(key) ? base.filter((k) => k !== key) : [...base, key]
+    );
+  }
 
   const rows = [
     { label: t("review.row.reference"), value: detail.referenceNo },
@@ -243,6 +296,18 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
             </dl>
           </div>
 
+          {detail.uploadRequirements.length > 0 && (
+            <>
+              {docError && <Notice variant="error">{tMessage(docError)}</Notice>}
+              <RequestDocuments
+                documents={detail.documents}
+                requirements={detail.uploadRequirements}
+                canReview={canReviewDocs}
+                onReview={handleReviewDocument}
+              />
+            </>
+          )}
+
           <div className="space-y-4 rounded-lg border bg-card p-5 shadow-sm">
             <h2 className="text-lg font-semibold">
               {t("review.update.title")}
@@ -252,6 +317,31 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
               <p className="text-muted-foreground">{t("review.done")}</p>
             ) : (
               <>
+                {canAskInfo && (
+                  <fieldset className="space-y-2 rounded-md border p-3">
+                    <legend className="px-1 text-sm font-medium">
+                      {t("review.needsInfo.title")}
+                    </legend>
+                    <p className="text-sm text-muted-foreground">
+                      {t("review.needsInfo.hint")}
+                    </p>
+                    {detail.uploadRequirements.map((req) => (
+                      <label
+                        key={req.key}
+                        className="flex min-h-11 cursor-pointer items-center gap-3"
+                      >
+                        <input
+                          type="checkbox"
+                          className="size-5 accent-primary"
+                          checked={effectiveKeys.includes(req.key)}
+                          onChange={() => toggleKey(req.key)}
+                        />
+                        {requirementLabel(req.key, t)}
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
+
                 <div className="space-y-2">
                   <Label htmlFor="comment">{t("review.comment.label")}</Label>
                   <Textarea
@@ -277,7 +367,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
                       variant={action.variant}
                       className="w-full sm:w-auto"
                       disabled={saving}
-                      onClick={() => handleAction(action)}
+                      onClick={() => handleAction(action, effectiveKeys)}
                     >
                       {saving ? t("review.saving") : t(action.labelKey)}
                     </Button>

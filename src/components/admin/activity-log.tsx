@@ -32,13 +32,17 @@ export function ActivityLog({ entries }: { entries: AdminHistoryEntry[] }) {
           const title =
             entry.action === "submitted"
               ? t("activity.submitted")
-              : t(STATUS_LABEL_KEYS[entry.status]);
+              : entry.action === "resident_upload"
+                ? t("activity.residentUpload")
+                : t(STATUS_LABEL_KEYS[entry.status]);
           const roleKey = entry.actorRole ? ROLE_KEYS[entry.actorRole] : null;
           const who = entry.actorName
             ? `${t("activity.by", { name: entry.actorName })}${
                 roleKey ? ` (${t(roleKey)})` : ""
               }`
-            : t("activity.system");
+            : roleKey
+              ? t(roleKey)
+              : t("activity.system");
 
           return (
             <li key={index} className="space-y-1 border-l-2 pl-4">
