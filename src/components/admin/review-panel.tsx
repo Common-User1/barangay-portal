@@ -24,6 +24,7 @@ import {
   updateRequestStatus,
 } from "@/services/admin-requests.service";
 import { ActivityLog } from "@/components/admin/activity-log";
+import { CertificatePanel } from "@/components/admin/certificate-panel";
 import { PaymentPanel } from "@/components/admin/payment-panel";
 import { ReleasePanel } from "@/components/admin/release-panel";
 import { RequestDocuments } from "@/components/admin/request-documents";
@@ -320,6 +321,15 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
             release={detail.release}
             onChanged={() => setReloadKey((key) => key + 1)}
           />
+
+          {["approved", "ready_for_pickup", "released"].includes(detail.status) && (
+            <CertificatePanel
+              key={`certificate-${reloadKey}`}
+              requestId={requestId}
+              certificate={detail.certificate}
+              onChanged={() => setReloadKey((key) => key + 1)}
+            />
+          )}
 
           {detail.status === "ready_for_pickup" && (
             <ReleasePanel

@@ -17,6 +17,8 @@ const EVENT_KEYS: Record<string, MessageKey> = {
   payment_waived: "activity.event.payment_waived",
   payment_unpaid: "activity.event.payment_unpaid",
   pickup_set: "activity.event.pickup_set",
+  certificate_issued: "activity.event.certificate_issued",
+  certificate_revoked: "activity.event.certificate_revoked",
 };
 
 type Item = {
