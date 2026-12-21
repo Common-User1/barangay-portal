@@ -1,5 +1,6 @@
 import { adminEn, adminFil } from "@/i18n/messages/admin";
 import { authEn, authFil } from "@/i18n/messages/auth";
+import { certificateEn, certificateFil } from "@/i18n/messages/certificate";
 import { commonEn, commonFil } from "@/i18n/messages/common";
 import { paymentEn, paymentFil } from "@/i18n/messages/payment";
 import { privacyEn, privacyFil } from "@/i18n/messages/privacy";
@@ -26,6 +27,7 @@ const en = {
   ...reviewEn,
   ...residentEn,
   ...paymentEn,
+  ...certificateEn,
 };
 
 export type MessageKey = keyof typeof en;
@@ -44,6 +46,7 @@ const fil: Record<MessageKey, string> = {
   ...reviewFil,
   ...residentFil,
   ...paymentFil,
+  ...certificateFil,
 };
 
 export const messages: Record<Lang, Record<MessageKey, string>> = { en, fil };
