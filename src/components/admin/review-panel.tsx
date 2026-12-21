@@ -24,6 +24,8 @@ import {
   updateRequestStatus,
 } from "@/services/admin-requests.service";
 import { ActivityLog } from "@/components/admin/activity-log";
+import { PaymentPanel } from "@/components/admin/payment-panel";
+import { ReleasePanel } from "@/components/admin/release-panel";
 import { RequestDocuments } from "@/components/admin/request-documents";
 import { requirementLabel } from "@/constants/requirements";
 import { DueBadge } from "@/components/admin/due-badge";
@@ -308,13 +310,37 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
             </>
           )}
 
+          <PaymentPanel
+            key={`payment-${reloadKey}`}
+            requestId={requestId}
+            status={detail.status}
+            fee={detail.fee}
+            payment={detail.payment}
+            pickup={detail.pickup}
+            release={detail.release}
+            onChanged={() => setReloadKey((key) => key + 1)}
+          />
+
+          {detail.status === "ready_for_pickup" && (
+            <ReleasePanel
+              key={`release-${reloadKey}`}
+              requestId={requestId}
+              residentName={detail.fullName}
+              onChanged={() => setReloadKey((key) => key + 1)}
+            />
+          )}
+
           <div className="space-y-4 rounded-lg border bg-card p-5 shadow-sm">
             <h2 className="text-lg font-semibold">
               {t("review.update.title")}
             </h2>
 
             {actions.length === 0 ? (
-              <p className="text-muted-foreground">{t("review.done")}</p>
+              <p className="text-muted-foreground">
+                {detail.status === "ready_for_pickup"
+                  ? t("review.readyHint")
+                  : t("review.done")}
+              </p>
             ) : (
               <>
                 {canAskInfo && (
@@ -379,7 +405,7 @@ export function ReviewPanel({ requestId }: ReviewPanelProps) {
             {success && <Notice variant="success">{success}</Notice>}
           </div>
 
-          <ActivityLog entries={detail.history} />
+          <ActivityLog entries={detail.history} events={detail.events} />
         </section>
 
         <section className="space-y-4 self-start rounded-lg border bg-card p-5 shadow-sm lg:sticky lg:top-24 lg:col-span-2">
