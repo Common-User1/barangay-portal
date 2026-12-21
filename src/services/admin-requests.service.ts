@@ -41,6 +41,12 @@ type DetailRow = SummaryRow & {
   released_id_checked: boolean | null;
   released_note: string | null;
   released_by_name: string | null;
+  certificate_code: string | null;
+  issued_at: string | null;
+  issued_by_name: string | null;
+  revoked_at: string | null;
+  revoked_by_name: string | null;
+  revoked_reason: string | null;
   document_types: {
     name: string;
     fee: number;
@@ -121,7 +127,7 @@ export async function getRequestDetail(
   const { data, error } = await supabase
     .from("requests")
     .select(
-      "id, reference_no, full_name, address, contact_number, purpose, status, created_at, due_at, sla_started_at, sla_paused_at, document_type_id, needs_info_keys, payment_status, amount_paid, receipt_no, payment_note, paid_at, payment_by_name, pickup_date, pickup_note, released_at, released_to, released_to_type, released_id_checked, released_note, released_by_name, document_types(name, fee, requirements)"
+      "id, reference_no, full_name, address, contact_number, purpose, status, created_at, due_at, sla_started_at, sla_paused_at, document_type_id, needs_info_keys, payment_status, amount_paid, receipt_no, payment_note, paid_at, payment_by_name, pickup_date, pickup_note, released_at, released_to, released_to_type, released_id_checked, released_note, released_by_name, certificate_code, issued_at, issued_by_name, revoked_at, revoked_by_name, revoked_reason, document_types(name, fee, requirements)"
     )
     .eq("id", id)
     .maybeSingle();
@@ -255,6 +261,14 @@ export async function getRequestDetail(
       byName: row.released_by_name,
     },
     events,
+    certificate: {
+      code: row.certificate_code,
+      issuedAt: row.issued_at,
+      issuedByName: row.issued_by_name,
+      revokedAt: row.revoked_at,
+      revokedByName: row.revoked_by_name,
+      revokedReason: row.revoked_reason,
+    },
     history: history.map((entry) => ({
       status: entry.status,
       comment: entry.comment,
@@ -289,6 +303,7 @@ export async function updateRequestStatus(
     if (error.code === "55000") {
       if (error.message.includes("Payment")) throw new Error("error.paymentRequired");
       if (error.message.includes("pickup")) throw new Error("error.pickupRequired");
+      if (error.message.includes("certificate")) throw new Error("error.certificateRequired");
       throw new Error("error.documentsNotAccepted");
     }
     if (error.code === "23514") throw new Error("error.invalidTransition");
@@ -410,5 +425,40 @@ export async function releaseRequest(
     if (error.code === "42501") throw new Error("error.noPermission");
     if (error.code === "23514") throw new Error("error.invalidTransition");
     throw new Error("error.releaseSave");
+  }
+}
+
+// Pag-isyu ng sertipiko; ibinabalik ang code (pareho pa rin kapag inulit)
+export async function issueCertificate(requestId: string): Promise<string> {
+  const supabase = createClient();
+
+  const { data, error } = await supabase.rpc("issue_certificate", {
+    p_request_id: requestId,
+  });
+
+  if (error) {
+    console.error("Supabase error:", error.message);
+    if (error.code === "42501") throw new Error("error.noPermission");
+    if (error.message.includes("revoked")) throw new Error("error.certificateRevoked");
+    throw new Error("error.certificateIssue");
+  }
+
+  return data as string;
+}
+
+// Pagbawi ng sertipiko na may dahilan
+export async function revokeCertificate(requestId: string, reason: string) {
+  const supabase = createClient();
+
+  const { error } = await supabase.rpc("revoke_certificate", {
+    p_request_id: requestId,
+    p_reason: reason.trim(),
+  });
+
+  if (error) {
+    console.error("Supabase error:", error.message);
+    if (error.code === "42501") throw new Error("error.noPermission");
+    if (error.code === "22023") throw new Error("certpanel.reasonRequired");
+    throw new Error("error.certificateRevoke");
   }
 }

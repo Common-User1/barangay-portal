@@ -70,6 +70,15 @@ export type AdminEvent = {
   createdAt: string;
 };
 
+export type CertificateInfo = {
+  code: string | null;
+  issuedAt: string | null;
+  issuedByName: string | null;
+  revokedAt: string | null;
+  revokedByName: string | null;
+  revokedReason: string | null;
+};
+
 export type AdminRequestDetail = AdminRequestSummary & {
   address: string;
   contactNumber: string;
@@ -89,5 +98,6 @@ export type AdminRequestDetail = AdminRequestSummary & {
   pickup: PickupInfo;
   release: ReleaseInfo;
   events: AdminEvent[];
+  certificate: CertificateInfo;
   history: AdminHistoryEntry[];
 };
