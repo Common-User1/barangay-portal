@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { FieldError } from "@/components/ui/field-error";
 import { Notice } from "@/components/ui/notice";
 import { ActionRequiredPanel } from "@/components/requests/action-required-panel";
+import { PickupInfo } from "@/components/requests/pickup-info";
 import { StatusBadge } from "@/components/requests/status-badge";
 import { StatusTimeline } from "@/components/requests/status-timeline";
 import { useT } from "@/i18n/use-t";
@@ -106,6 +107,11 @@ export function TrackForm() {
             </div>
 
             <StatusTimeline status={result.status} history={result.history} />
+
+            <PickupInfo
+              referenceNo={result.referenceNo}
+              status={result.status}
+            />
 
             {result.status === "needs_info" && (
               <ActionRequiredPanel

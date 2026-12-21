@@ -9,6 +9,7 @@ import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { ActionRequiredPanel } from "@/components/requests/action-required-panel";
+import { PickupInfo } from "@/components/requests/pickup-info";
 import { StatusBadge } from "@/components/requests/status-badge";
 import { StatusTimeline } from "@/components/requests/status-timeline";
 import { useAuth } from "@/hooks/use-auth";
@@ -112,6 +113,12 @@ function MyRequestCard({ request }: { request: MyRequestSummary }) {
           {notice && <Notice variant="success">{tMessage(notice)}</Notice>}
           {detail && (
             <StatusTimeline status={detail.status} history={detail.history} />
+          )}
+          {detail && (
+            <PickupInfo
+              referenceNo={request.referenceNo}
+              status={detail.status}
+            />
           )}
           {detail?.status === "needs_info" && (
             <ActionRequiredPanel
