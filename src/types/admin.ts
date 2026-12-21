@@ -35,6 +35,41 @@ export type RequestDocument = {
   createdAt: string;
 };
 
+export type PaymentStatus = "unpaid" | "paid" | "waived";
+
+export type PaymentInfo = {
+  status: PaymentStatus;
+  amount: number | null;
+  receiptNo: string | null;
+  note: string | null;
+  paidAt: string | null;
+  recordedByName: string | null;
+};
+
+export type PickupInfo = {
+  date: string | null;
+  note: string | null;
+};
+
+export type ReleaseInfo = {
+  at: string | null;
+  to: string | null;
+  toType: "resident" | "representative" | null;
+  idChecked: boolean;
+  note: string | null;
+  byName: string | null;
+};
+
+// Mga aksyong hindi pagpapalit ng status (bayad, pickup)
+export type AdminEvent = {
+  id: string;
+  action: string;
+  detail: string | null;
+  actorName: string | null;
+  actorRole: string | null;
+  createdAt: string;
+};
+
 export type AdminRequestDetail = AdminRequestSummary & {
   address: string;
   contactNumber: string;
@@ -50,5 +85,9 @@ export type AdminRequestDetail = AdminRequestSummary & {
   documents: RequestDocument[];
   uploadRequirements: DocumentRequirement[];
   needsInfoKeys: string[];
+  payment: PaymentInfo;
+  pickup: PickupInfo;
+  release: ReleaseInfo;
+  events: AdminEvent[];
   history: AdminHistoryEntry[];
 };

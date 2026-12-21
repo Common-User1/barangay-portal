@@ -3,6 +3,7 @@ import type { RequestStatus } from "@/constants/status";
 import type {
   AdminRequestDetail,
   AdminRequestSummary,
+  AdminEvent,
   RequestDocument,
   ReviewStatus,
 } from "@/types/admin";
@@ -26,6 +27,20 @@ type DetailRow = SummaryRow & {
   sla_paused_at: string | null;
   document_type_id: string;
   needs_info_keys: string[] | null;
+  payment_status: "unpaid" | "paid" | "waived";
+  amount_paid: number | string | null;
+  receipt_no: string | null;
+  payment_note: string | null;
+  paid_at: string | null;
+  payment_by_name: string | null;
+  pickup_date: string | null;
+  pickup_note: string | null;
+  released_at: string | null;
+  released_to: string | null;
+  released_to_type: "resident" | "representative" | null;
+  released_id_checked: boolean | null;
+  released_note: string | null;
+  released_by_name: string | null;
   document_types: {
     name: string;
     fee: number;
@@ -52,6 +67,15 @@ type RequirementRow = {
   mode: "upload" | "in_person";
   is_required: boolean;
   sort_order: number;
+};
+
+type EventRow = {
+  id: string;
+  action: string;
+  detail: string | null;
+  actor_name: string | null;
+  actor_role: string | null;
+  created_at: string;
 };
 
 type HistoryRow = {
@@ -97,7 +121,7 @@ export async function getRequestDetail(
   const { data, error } = await supabase
     .from("requests")
     .select(
-      "id, reference_no, full_name, address, contact_number, purpose, status, created_at, due_at, sla_started_at, sla_paused_at, document_type_id, needs_info_keys, document_types(name, fee, requirements)"
+      "id, reference_no, full_name, address, contact_number, purpose, status, created_at, due_at, sla_started_at, sla_paused_at, document_type_id, needs_info_keys, payment_status, amount_paid, receipt_no, payment_note, paid_at, payment_by_name, pickup_date, pickup_note, released_at, released_to, released_to_type, released_id_checked, released_note, released_by_name, document_types(name, fee, requirements)"
     )
     .eq("id", id)
     .maybeSingle();
@@ -149,6 +173,26 @@ export async function getRequestDetail(
     throw new Error("error.requestDetail");
   }
 
+  const { data: eventData, error: eventError } = await supabase
+    .from("request_events")
+    .select("id, action, detail, actor_name, actor_role, created_at")
+    .eq("request_id", id)
+    .order("created_at", { ascending: true });
+
+  if (eventError) {
+    console.error("Supabase error:", eventError.message);
+    throw new Error("error.requestHistory");
+  }
+
+  const events: AdminEvent[] = ((eventData ?? []) as EventRow[]).map((event) => ({
+    id: event.id,
+    action: event.action,
+    detail: event.detail,
+    actorName: event.actor_name,
+    actorRole: event.actor_role,
+    createdAt: event.created_at,
+  }));
+
   const documents: RequestDocument[] = ((documentData ?? []) as DocumentRow[]).map(
     (doc) => ({
       id: doc.id,
@@ -193,6 +237,24 @@ export async function getRequestDetail(
     documents,
     uploadRequirements,
     needsInfoKeys: row.needs_info_keys ?? [],
+    payment: {
+      status: row.payment_status,
+      amount: row.amount_paid === null ? null : Number(row.amount_paid),
+      receiptNo: row.receipt_no,
+      note: row.payment_note,
+      paidAt: row.paid_at,
+      recordedByName: row.payment_by_name,
+    },
+    pickup: { date: row.pickup_date, note: row.pickup_note },
+    release: {
+      at: row.released_at,
+      to: row.released_to,
+      toType: row.released_to_type,
+      idChecked: row.released_id_checked === true,
+      note: row.released_note,
+      byName: row.released_by_name,
+    },
+    events,
     history: history.map((entry) => ({
       status: entry.status,
       comment: entry.comment,
@@ -224,7 +286,11 @@ export async function updateRequestStatus(
   if (error) {
     console.error("Supabase error:", error.message);
     if (error.code === "42501") throw new Error("error.noPermission");
-    if (error.code === "55000") throw new Error("error.documentsNotAccepted");
+    if (error.code === "55000") {
+      if (error.message.includes("Payment")) throw new Error("error.paymentRequired");
+      if (error.message.includes("pickup")) throw new Error("error.pickupRequired");
+      throw new Error("error.documentsNotAccepted");
+    }
     if (error.code === "23514") throw new Error("error.invalidTransition");
     if (error.code === "22023") {
       throw new Error(
@@ -273,4 +339,76 @@ export async function getDocumentUrl(path: string) {
   }
 
   return data.signedUrl;
+}
+
+// Pagtatala ng bayad (paid, waived, o unpaid)
+export async function recordPayment(
+  requestId: string,
+  input: {
+    status: "unpaid" | "paid" | "waived";
+    amount: number | null;
+    receiptNo: string;
+    note: string;
+  }
+) {
+  const supabase = createClient();
+
+  const { error } = await supabase.rpc("record_payment", {
+    p_request_id: requestId,
+    p_status: input.status,
+    p_amount: input.status === "paid" ? input.amount : null,
+    p_receipt_no: input.receiptNo.trim() || null,
+    p_note: input.note.trim() || null,
+  });
+
+  if (error) {
+    console.error("Supabase error:", error.message);
+    if (error.code === "42501") throw new Error("error.noPermission");
+    throw new Error("error.paymentSave");
+  }
+}
+
+// Petsa at tala ng pickup
+export async function setPickup(requestId: string, date: string, note: string) {
+  const supabase = createClient();
+
+  const { error } = await supabase.rpc("set_pickup", {
+    p_request_id: requestId,
+    p_date: date,
+    p_note: note.trim() || null,
+  });
+
+  if (error) {
+    console.error("Supabase error:", error.message);
+    if (error.code === "42501") throw new Error("error.noPermission");
+    if (error.code === "22023") throw new Error("validation.pickupDate");
+    throw new Error("error.pickupSave");
+  }
+}
+
+// Pagbibigay ng dokumento: sino ang kumuha at kumpirmasyon ng ID
+export async function releaseRequest(
+  requestId: string,
+  input: {
+    claimantName: string;
+    claimantType: "resident" | "representative";
+    note: string;
+  }
+) {
+  const supabase = createClient();
+
+  const { error } = await supabase.rpc("release_request", {
+    p_request_id: requestId,
+    p_claimant_name: input.claimantName,
+    p_claimant_type: input.claimantType,
+    p_id_checked: true,
+    p_note: input.note.trim() || null,
+  });
+
+  if (error) {
+    console.error("Supabase error:", error.message);
+    if (error.code === "42501") throw new Error("error.noPermission");
+    if (error.code === "23514") throw new Error("error.invalidTransition");
+    throw new Error("error.releaseSave");
+  }
 }

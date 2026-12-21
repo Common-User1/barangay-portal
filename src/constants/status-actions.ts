@@ -63,14 +63,8 @@ export const STATUS_ACTIONS: Record<RequestStatus, StatusAction[]> = {
     },
     reject,
   ],
-  ready_for_pickup: [
-    {
-      to: REQUEST_STATUS.RELEASED,
-      labelKey: "action.released",
-      variant: "default",
-      requiresComment: false,
-    },
-  ],
+  // Ang pagbibigay ng dokumento ay dumadaan sa release_request (may pangalan ng kumuha at ID check)
+  ready_for_pickup: [],
   released: [],
   rejected: [],
 };
