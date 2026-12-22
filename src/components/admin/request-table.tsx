@@ -7,30 +7,49 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DueChip } from "@/components/admin/due-chip";
 import { StatusBadge } from "@/components/requests/status-badge";
 import { STATUS_LABEL_KEYS, type RequestStatus } from "@/constants/status";
 import { useT } from "@/i18n/use-t";
 import { formatDate } from "@/lib/format";
+import {
+  compareByUrgency,
+  matchesView,
+  REQUEST_VIEWS,
+  type RequestView,
+} from "@/lib/request-views";
 import type { AdminRequestSummary } from "@/types/admin";
 
 type RequestTableProps = {
   requests: AdminRequestSummary[];
+  // Panimulang filter (galing sa ?view=... ng link)
+  initialView?: RequestView;
 };
 
 const STATUSES = Object.keys(STATUS_LABEL_KEYS) as RequestStatus[];
 
-export function RequestTable({ requests }: RequestTableProps) {
+const SPECIAL_VIEWS: RequestView[] = ["needs_action", "due_soon", "overdue", "ready"];
+
+export function RequestTable({
+  requests,
+  initialView = "all",
+}: RequestTableProps) {
   const { t, locale } = useT();
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<RequestStatus | "all">(
-    "all"
+  const [statusFilter, setStatusFilter] = useState<RequestStatus | RequestView>(
+    initialView
   );
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
 
-    return requests.filter((r) => {
-      const matchesStatus = statusFilter === "all" || r.status === statusFilter;
+    const now = new Date();
+    const isView = (REQUEST_VIEWS as readonly string[]).includes(statusFilter);
+
+    const result = requests.filter((r) => {
+      const matchesStatus = isView
+        ? matchesView(r, statusFilter as RequestView, now)
+        : r.status === statusFilter;
       const matchesSearch =
         term === "" ||
         r.referenceNo.toLowerCase().includes(term) ||
@@ -39,6 +58,11 @@ export function RequestTable({ requests }: RequestTableProps) {
 
       return matchesStatus && matchesSearch;
     });
+
+    // Ang mga espesyal na view ay nakaayos ayon sa pagkaapurahan
+    return isView && statusFilter !== "all"
+      ? [...result].sort((a, b) => compareByUrgency(a, b, now))
+      : result;
   }, [requests, search, statusFilter]);
 
   function clearFilters() {
@@ -70,10 +94,15 @@ export function RequestTable({ requests }: RequestTableProps) {
             className="h-12 w-full rounded-md border border-input bg-card px-3 text-base sm:w-56"
             value={statusFilter}
             onChange={(e) =>
-              setStatusFilter(e.target.value as RequestStatus | "all")
+              setStatusFilter(e.target.value as RequestStatus | RequestView)
             }
           >
             <option value="all">{t("table.filter.all")}</option>
+            {SPECIAL_VIEWS.map((view) => (
+              <option key={view} value={view}>
+                {t(`view.${view}` as "view.overdue")}
+              </option>
+            ))}
             {STATUSES.map((status) => (
               <option key={status} value={status}>
                 {t(STATUS_LABEL_KEYS[status])}
@@ -133,6 +162,9 @@ export function RequestTable({ requests }: RequestTableProps) {
                     {t("table.col.date")}
                   </th>
                   <th scope="col" className="p-4 font-medium">
+                    {t("table.col.due")}
+                  </th>
+                  <th scope="col" className="p-4 font-medium">
                     {t("table.col.status")}
                   </th>
                   <th scope="col" className="p-4">
@@ -150,6 +182,9 @@ export function RequestTable({ requests }: RequestTableProps) {
                     <td className="p-4">{r.documentName}</td>
                     <td className="whitespace-nowrap p-4">
                       {formatDate(r.createdAt, locale)}
+                    </td>
+                    <td className="p-4">
+                      <DueChip request={r} />
                     </td>
                     <td className="p-4">
                       <StatusBadge status={r.status} />
@@ -188,6 +223,8 @@ export function RequestTable({ requests }: RequestTableProps) {
                   <span>{r.referenceNo}</span>
                   <span>{formatDate(r.createdAt, locale)}</span>
                 </div>
+
+                <DueChip request={r} hideEmpty />
 
                 <Button asChild variant="outline" className="w-full">
                   <Link href={`/admin/requests/${r.id}`}>

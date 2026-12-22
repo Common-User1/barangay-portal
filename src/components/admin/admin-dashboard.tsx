@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RequestTable } from "@/components/admin/request-table";
 import { useT } from "@/i18n/use-t";
+import { parseView } from "@/lib/request-views";
 import { listRequests } from "@/services/admin-requests.service";
 import type { AdminRequestSummary } from "@/types/admin";
 
@@ -38,6 +40,7 @@ function ListSkeleton() {
 // Ang buong listahan ng request (/admin/requests). Ang mga bilang ay nasa Overview (/admin).
 export function AdminDashboard() {
   const { t, tMessage } = useT();
+  const initialView = parseView(useSearchParams().get("view"));
   const [requests, setRequests] = useState<AdminRequestSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -89,7 +92,13 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {!loading && !error && <RequestTable requests={requests} />}
+      {!loading && !error && (
+        <RequestTable
+          key={initialView}
+          requests={requests}
+          initialView={initialView}
+        />
+      )}
     </>
   );
 }
