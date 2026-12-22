@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft for review by the barangay's Data Protection Officer (DPO) |
-| **Version** | 1.0 (December 2026) |
+| **Version** | 1.1 (December 2026, after Release 1) |
 | **Satisfies** | PRIV-01, PRIV-02, PRIV-03, PRIV-05 in [02-requirements.md](02-requirements.md) |
 
 > This is a working policy for a portfolio project. It is not legal advice. Any real deployment needs the barangay's approval, a privacy impact assessment, and confirmation of every period below by the DPO.
@@ -24,8 +24,13 @@
 | Consent time and notice version | Evidence of consent | Staff, admin | `requests` |
 | Email and display name (accounts only) | Sign in and show the resident's history | The user; staff for their own account | `auth.users`, `profiles` |
 | Status history, comments, actor names | Accountability and the resident timeline | Staff and admin (actor names); residents see status and comments only | `request_history` |
-| Uploaded files (Release 1, WP-3) | Verify requirements | Owner, staff, admin through short-lived links | Private storage |
-| Certificate code (WP-5) | Verification | Public sees only validity, document type, masked name, date, issuer | `requests` |
+| Uploaded files (ID, proof of address, and similar) | Verify requirements | Owner (if logged in), staff, admin, through links valid for 60 seconds | Private storage bucket |
+| Certificate code | Verification | Public sees only validity, document type, masked name, date, issuer | `requests` |
+| Payment record (status, amount, receipt number, who recorded it) | Account for fees | Staff, admin | `requests` |
+| Pickup date and note; release record (claimant name and type, ID checked, who released) | Hand over the document and keep a record | Staff, admin. The resident sees only the pickup date and note | `requests` |
+| Payment and pickup actions with actor | Accountability | Staff, admin | `request_events` |
+| Failed-attempt counter for resident responses | Stop guessing | Not shown to anyone | `requests` |
+| Barangay name, municipality, province, signatories | Certificate letterhead | Staff; the public sees only the barangay name on verification | `barangay_settings` |
 
 **Not collected:** IP addresses, device identifiers, location, or analytics trackers. Abuse protection uses only the mobile number already provided.
 
@@ -56,7 +61,9 @@ Residents may ask the barangay to access, correct, or delete their data and to w
 | Public pages | The tracker and certificate verification return only a minimal field list; no personal data in URLs or QR codes |
 | Transport and hosting | HTTPS only; only the publishable key in the browser |
 | Audit | Every status change records who, when, and a note (WP-1) |
-| Files (WP-3) | Private bucket; short-lived links; type and size limits |
+| Files | Private bucket; 5 MB; JPG, PNG, or PDF; guests may only add files to a random folder and can never read, list, replace, or delete (verified by Spike S-1); staff read through links valid for 60 seconds; the browser also checks the real file signature |
+| Resident responses | A guest needs the reference number and the mobile number of the request; five wrong attempts lock that request for one hour |
+| Certificates | Verification needs the reference number and a random code, and returns only limited fields; a rejected request shows as revoked |
 | Escalation | If abuse is observed, add CAPTCHA (Cloudflare Turnstile) on guest submission |
 
 ## 6. Incident response (outline)
@@ -73,3 +80,6 @@ Residents may ask the barangay to access, correct, or delete their data and to w
 3. Name the contact person and hall address shown in the notice.
 4. Approve the wording of the privacy notice and consent text, and the version number.
 5. Decide whether a parent or guardian process is needed for minors who request documents.
+6. Set the retention period for payment and receipt data, which may follow accounting rules.
+7. Approve the wording of each certificate, since it is a legal document.
+8. Confirm the lock-out rule for resident responses (five attempts, one hour).
