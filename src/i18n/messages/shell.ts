@@ -11,7 +11,8 @@ export const shellEn = {
   "admin.overview.title": "Overview",
   "admin.overview.subtitle": "See what needs attention today.",
   "admin.overview.attention": "Needs attention",
-  "admin.overview.attentionHint": "Oldest waiting requests come first.",
+  "admin.overview.attentionHint":
+    "Most urgent first: overdue, then due soon.",
   "admin.overview.viewAll": "View all requests",
   "admin.overview.empty.title": "Nothing needs attention",
   "admin.overview.empty.body":
@@ -30,7 +31,8 @@ export const shellFil: Record<keyof typeof shellEn, string> = {
   "admin.overview.subtitle":
     "Tingnan kung ano ang nangangailangan ng aksyon ngayon.",
   "admin.overview.attention": "Nangangailangan ng aksyon",
-  "admin.overview.attentionHint": "Pinakamatagal nang naghihintay ang una.",
+  "admin.overview.attentionHint":
+    "Pinakamaapura ang una: lampas na, tapos malapit nang lumampas.",
   "admin.overview.viewAll": "Tingnan ang lahat ng request",
   "admin.overview.empty.title": "Walang nangangailangan ng aksyon",
   "admin.overview.empty.body":
