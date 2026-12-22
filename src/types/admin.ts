@@ -9,6 +9,10 @@ export type AdminRequestSummary = {
   documentName: string;
   status: RequestStatus;
   createdAt: string;
+  // Processing clock (para sa mga indikasyon ng takdang oras)
+  dueAt: string | null;
+  slaStartedAt: string | null;
+  slaPausedAt: string | null;
 };
 
 // Talaan ng aktibidad para sa staff: kasama kung sino ang gumawa ng aksyon

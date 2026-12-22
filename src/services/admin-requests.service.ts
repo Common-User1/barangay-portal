@@ -15,6 +15,9 @@ type SummaryRow = {
   full_name: string;
   status: RequestStatus;
   created_at: string;
+  due_at: string | null;
+  sla_started_at: string | null;
+  sla_paused_at: string | null;
   document_types: { name: string } | null;
 };
 
@@ -99,7 +102,9 @@ export async function listRequests(): Promise<AdminRequestSummary[]> {
 
   const { data, error } = await supabase
     .from("requests")
-    .select("id, reference_no, full_name, status, created_at, document_types(name)")
+    .select(
+      "id, reference_no, full_name, status, created_at, due_at, sla_started_at, sla_paused_at, document_types(name)"
+    )
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -116,6 +121,9 @@ export async function listRequests(): Promise<AdminRequestSummary[]> {
     documentName: row.document_types?.name ?? "",
     status: row.status,
     createdAt: row.created_at,
+    dueAt: row.due_at,
+    slaStartedAt: row.sla_started_at,
+    slaPausedAt: row.sla_paused_at,
   }));
 }
 
