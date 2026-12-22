@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Brand } from "@/components/shell/app-header";
 import { getNavSections } from "@/components/shell/nav-config";
 import { useAuth } from "@/hooks/use-auth";
+import { useStaffCounts } from "@/hooks/use-staff-counts";
 import { useT } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,8 @@ export function SidebarPanel({ showBrand = false, onClose }: SidebarPanelProps) 
   const pathname = usePathname();
   const { profile, loading } = useAuth();
   const sections = getNavSections(profile);
+  const isStaff = profile?.role === "staff" || profile?.role === "admin";
+  const counts = useStaffCounts(isStaff);
 
   return (
     <div className="flex h-full flex-col">
@@ -79,6 +82,23 @@ export function SidebarPanel({ showBrand = false, onClose }: SidebarPanelProps) 
                       >
                         <Icon aria-hidden="true" className="size-5 shrink-0" />
                         {t(item.labelKey)}
+                        {item.badge === "needsAction" &&
+                          counts &&
+                          counts.needsAction > 0 && (
+                            <span
+                              className={cn(
+                                "ml-auto inline-flex min-w-6 items-center justify-center rounded-full px-2 text-xs font-semibold",
+                                counts.overdue > 0
+                                  ? "bg-destructive text-background"
+                                  : "bg-primary text-primary-foreground"
+                              )}
+                            >
+                              <span aria-hidden="true">{counts.needsAction}</span>
+                              <span className="sr-only">
+                                {t("shell.badge", { n: counts.needsAction })}
+                              </span>
+                            </span>
+                          )}
                       </Link>
                     </li>
                   );

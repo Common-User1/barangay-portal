@@ -16,6 +16,8 @@ export type NavItem = {
   labelKey: MessageKey;
   icon: LucideIcon;
   isActive: (pathname: string) => boolean;
+  // Bilang na ipapakita sa tabi ng pangalan (halimbawa mga request na kailangan ng aksyon)
+  badge?: "needsAction";
 };
 
 export type NavSection = {
@@ -67,6 +69,7 @@ const REQUESTS: NavItem = {
   labelKey: "admin.nav.requests",
   icon: Inbox,
   isActive: within("/admin/requests"),
+  badge: "needsAction",
 };
 
 const ANNOUNCEMENTS: NavItem = {
