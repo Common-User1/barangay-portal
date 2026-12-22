@@ -7,11 +7,16 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StatsCards } from "@/components/admin/stats-cards";
+import { DueChip } from "@/components/admin/due-chip";
+import { KpiCards } from "@/components/admin/kpi-cards";
 import { StatusBadge } from "@/components/requests/status-badge";
-import { REQUEST_STATUS } from "@/constants/status";
 import { useT } from "@/i18n/use-t";
 import { formatDate } from "@/lib/format";
+import {
+  compareByUrgency,
+  computeCounts,
+  matchesView,
+} from "@/lib/request-views";
 import { listRequests } from "@/services/admin-requests.service";
 import type { AdminRequestSummary } from "@/types/admin";
 
@@ -69,14 +74,13 @@ export function AdminOverview() {
     };
   }, []);
 
-  // Mga naghihintay pa, pinakamatagal na ang una
+  const now = new Date();
+  const counts = computeCounts(requests, now);
+
+  // Mga kailangan pang gawan ng aksyon, pinakamaapura ang una
   const needsAttention = requests
-    .filter(
-      (r) =>
-        r.status === REQUEST_STATUS.SUBMITTED ||
-        r.status === REQUEST_STATUS.UNDER_REVIEW
-    )
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .filter((r) => matchesView(r, "needs_action", now))
+    .sort((a, b) => compareByUrgency(a, b, now))
     .slice(0, ATTENTION_LIMIT);
 
   return (
@@ -103,7 +107,7 @@ export function AdminOverview() {
 
       {!loading && !error && (
         <>
-          <StatsCards requests={requests} />
+          <KpiCards counts={counts} />
 
           <section aria-labelledby="attention-heading" className="space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -116,7 +120,7 @@ export function AdminOverview() {
                 </p>
               </div>
               <Button asChild variant="outline">
-                <Link href="/admin/requests">
+                <Link href="/admin/requests?view=needs_action">
                   {t("admin.overview.viewAll")}
                   <ChevronRight aria-hidden="true" className="size-4" />
                 </Link>
@@ -145,7 +149,8 @@ export function AdminOverview() {
                         {formatDate(r.createdAt, locale)}
                       </p>
                     </div>
-                    <div className="flex items-center justify-between gap-3 sm:justify-end">
+                    <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+                      <DueChip request={r} hideEmpty />
                       <StatusBadge status={r.status} />
                       <Button asChild variant="outline">
                         <Link href={`/admin/requests/${r.id}`}>
